@@ -4,38 +4,58 @@ title: Data corrections
 up: /respiratory-illness-forecasting/
 up_name: Respiratory illness forecasting
 ---
-<p>My forecasts start from the latest weekly data, such as the number of patients admitted to hospital with flu in each state. When a week's data is first published, some hospitals haven't reported yet, so the count is usually too low. It is revised over the following weeks as the missing reports arrive.</p>
-<p>This page shows how large these revisions are, how I estimate the final values in advance, how much that improves my forecasts, and which problems remain.</p>
+<p>My forecasts start from the latest weekly data, such as hospital admissions or the share of lab tests that are positive. The first published value for a week is often based on incomplete reports. It is then revised over the following weeks, as more reports arrive.</p>
+<p>For each type of data, this page shows how large these revisions are, how I estimate the final value in advance, and which problems remain. It also shows how much the corrections improve my forecasts.</p>
 
 <h2 id="flu">Flu (United States)</h2>
-<p>These corrections apply to the data behind my <a href="/respiratory-illness-forecasting/united-states/flu/">flu forecasts</a>. The CDC publishes each week's hospital admissions and emergency department (ED) shares on the following Wednesday, and updates them every week after that.</p>
+<p>My <a href="/respiratory-illness-forecasting/united-states/flu/">flu forecasts</a> use two types of data that need correcting: hospital admissions and the share of emergency department (ED) visits that are due to flu. The CDC publishes both on the Wednesday after the week ends, and updates them every week after that. I correct the newest week and the week before.</p>
+<p>To measure the errors, I compared the values as first published over the past year (up to the week ending November 21, 2026) with the CDC's current values for the same weeks. "Average error" is the average difference between the two, in either direction. "Corrected" is the same after applying my current corrections.</p>
 
-<h3>How far off the first published values are</h3>
-<p>I compared the admissions and ED shares as first published over the past year (weeks ending December 6, 2025 to November 21, 2026) with the CDC's current values for the same weeks. "Average error" is the average difference between the two, in either direction. "Corrected" is the same after applying my current corrections. I left out very small values: states with fewer than 20 admissions in a week, and ED shares below 0.2%.</p>
+<h3>Hospital admissions</h3>
+<p>The first published value is usually too low, because some hospitals haven't reported yet.</p>
 <div class="table"><table>
 <thead><tr><th>Data</th><th>Usual direction</th><th>Average error, as published</th><th>Average error, corrected</th></tr></thead>
 <tbody>
-<tr><td>Hospital admissions, national, newest week</td><td>Too low in all 39 weeks</td><td>11%</td><td>3%</td></tr>
-<tr><td>Hospital admissions, national, week before</td><td>Too low in all 40 weeks</td><td>4%</td><td>3%</td></tr>
-<tr><td>Hospital admissions, states, newest week</td><td>Too low in 85% of cases</td><td>11%</td><td>9%</td></tr>
-<tr><td>Hospital admissions, states, week before</td><td>Too low in 56% of cases</td><td>4%</td><td>4%</td></tr>
-<tr><td>ED share, national, newest week</td><td>Too low in all 34 weeks</td><td>4%</td><td>2%</td></tr>
-<tr><td>ED share, states, newest week</td><td>Too low in 87% of cases</td><td>4%</td><td>3%</td></tr>
+<tr><td>National, newest week</td><td>Too low in all 39 weeks</td><td>11%</td><td>3%</td></tr>
+<tr><td>National, week before</td><td>Too low in all 40 weeks</td><td>4%</td><td>3%</td></tr>
+<tr><td>States, newest week</td><td>Too low in 85% of cases</td><td>11%</td><td>9%</td></tr>
+<tr><td>States, week before</td><td>Too low in 56% of cases</td><td>4%</td><td>4%</td></tr>
 </tbody>
 </table></div>
-<p>For example, the CDC first published 33,494 national admissions for the week ending December 27, 2025. The number is now 37,499. My correction would have given 37,795.</p>
-<p>The averages hide some large misses. In 11% of cases, a state's first number of admissions was more than 25% too low.</p>
-
-<h3>How I correct them</h3>
+<p>States with fewer than 20 admissions in a week are left out. The averages hide some large misses: in 11% of cases, a state's first value for the newest week was more than 25% too low.</p>
+<p><strong>Correction.</strong> The CDC also publishes how many beds the reporting hospitals have. I multiply the admissions by the state's usual number of beds divided by the beds of the hospitals that have reported. "Usual" is the median of the weeks two to five before the newest one. The value is never lowered. Where beds aren't known, I count hospitals instead, and where that isn't known either, I use the typical past revision. National admissions are raised by as much as all the states together.</p>
+<p>For example, the CDC first published 33,494 national admissions for the week ending December 27, 2025. The value is now 37,499. My correction would have given 37,795.</p>
+<p><strong>Remaining problems:</strong></p>
 <ul>
-<li><strong>Hospital admissions:</strong> the CDC also publishes how many beds the reporting hospitals have. I multiply the admissions by the state's usual number of beds divided by the beds of the hospitals that have reported. "Usual" is the median of the weeks two to five before the newest one. The number is never lowered. Where beds aren't known, I count hospitals instead, and where that isn't known either, I use the typical past revision.</li>
-<li><strong>National admissions</strong> are raised by as much as all the states together.</li>
-<li><strong>ED shares:</strong> the CDC doesn't publish how many emergency departments have reported. I raise the shares by the average percentage by which each state's past numbers were raised within about a month.</li>
-<li>Both corrections cover the newest week and the week before.</li>
+<li><strong>Nearly empty reports.</strong> Alabama's first value for the week ending February 14, 2026 was 6 admissions. My correction would have made it 190. The value is now 437.</li>
+<li><strong>States that stay off.</strong> Even after the correction, Kentucky's and Oregon's values for the newest week were on average 12–13% too low from October to April, and Idaho's about 17% too high.</li>
+<li><strong>Little gain for the week before.</strong> For the states, correcting that week made no difference to the average error. It did help the national value.</li>
+<li><strong>Errors in the bed counts.</strong> In one release in spring 2026, Colorado was listed with about 16,600 beds instead of its usual 12,200.</li>
+<li><strong>Few old bed counts.</strong> The errors shown above therefore mostly rely on the number of hospitals instead, and on the typical past revision where that wasn't available either.</li>
 </ul>
 
-<h3>What it does to my forecasts</h3>
-<p>I replayed the 39 forecast rounds from December 20, 2025 to December 12, 2026 with my current blend, once with the corrections and once with the numbers as published. The score is the WIS on a log scale, where lower is better:</p>
+<h3>ED shares</h3>
+<p>The first published share is usually too low as well, but by less.</p>
+<div class="table"><table>
+<thead><tr><th>Data</th><th>Usual direction</th><th>Average error, as published</th><th>Average error, corrected</th></tr></thead>
+<tbody>
+<tr><td>National, newest week</td><td>Too low in all 34 weeks</td><td>4%</td><td>2%</td></tr>
+<tr><td>National, week before</td><td>Too low in 30 of 36 weeks</td><td>1%</td><td>1%</td></tr>
+<tr><td>States, newest week</td><td>Too low in 87% of cases</td><td>4%</td><td>3%</td></tr>
+<tr><td>States, week before</td><td>Too low in 61% of cases</td><td>1%</td><td>1%</td></tr>
+</tbody>
+</table></div>
+<p>The errors are relative: a share of 4.8% that should be 5% is 4% too low. Shares below 0.2% are left out.</p>
+<p><strong>Correction.</strong> The CDC doesn't publish how many emergency departments have reported. Instead, I raise each state's share by the average percentage by which its past shares were raised within about a month. States with little history are held closer to the average of all states.</p>
+<p><strong>Remaining problems:</strong></p>
+<ul>
+<li><strong>No view of what is missing.</strong> The correction is a typical value. It can't tell whether an unusual number of emergency departments is missing in a given week.</li>
+<li><strong>Missing states.</strong> Florida and South Carolina have had no ED share since the week ending November 28, 2026. Puerto Rico has never had one.</li>
+<li><strong>Short history.</strong> Dated copies of the ED shares only go back to December 2025, so there is only about a year to learn from.</li>
+</ul>
+
+<h3>Effect on my forecasts</h3>
+<p>This is the effect of both corrections together on my forecasts of hospital admissions. I replayed the 39 forecast rounds from December 20, 2025 to December 12, 2026 with my current blend, once with the corrections and once with the numbers as published. The score is the WIS on a log scale, where lower is better:</p>
 <div class="table"><table>
 <thead><tr><th>Forecasts</th><th>Change in WIS with corrections</th></tr></thead>
 <tbody>
@@ -45,13 +65,3 @@ up_name: Respiratory illness forecasting
 </tbody>
 </table></div>
 <p>With the corrections, the state forecasts scored better in 28 of the 39 rounds. The gain was uneven, though: about 20% this fall, but only 1% from December 2025 to June 2026. The corrections also removed a bias. Without them, 63% of the states' actual numbers were above the middle of my forecast. With them, it was 50%.</p>
-
-<h3>Remaining problems</h3>
-<ul>
-<li><strong>Nearly empty reports.</strong> Alabama's first number for the week ending February 14, 2026 was 6 admissions. My correction would have made it 190. The number is now 437.</li>
-<li><strong>States that stay off.</strong> Even after the correction, Kentucky's and Oregon's newest numbers were on average 12–13% too low from October to April, and Idaho's about 17% too high.</li>
-<li><strong>Little gain for the week before.</strong> For the states, correcting that week made no difference to the average error. It did help the national number.</li>
-<li><strong>Errors in the bed counts.</strong> In one release in spring 2026, Colorado was listed with about 16,600 beds instead of its usual 12,200.</li>
-<li><strong>Missing ED shares.</strong> Florida and South Carolina have had no ED share since the week ending November 28, 2026. Puerto Rico has never had one.</li>
-<li><strong>Limited history.</strong> I have few old copies of the bed counts, so the results for the past year mostly use the number of hospitals instead, and the typical past revision where that wasn't available either. Dated copies of the ED shares only go back to December 2025.</li>
-</ul>
