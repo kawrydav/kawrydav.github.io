@@ -26,4 +26,12 @@ up_name: United States
 <p>Google "won": its model was the best of the individual teams' submissions.</p>
 
 <h2>My approach</h2>
-<p>Coming later.</p>
+<p>I use my <a href="/respiratory-illness-forecasting/my-approach/">general approach</a>, with these tweaks:</p>
+<ul>
+<li><strong>Newest numbers:</strong> the CDC also publishes how many beds the reporting hospitals have. If only half of a state's usual beds are covered, I double its number.</li>
+<li><strong>Models:</strong> six instead of three. I add a second regression that learns only from the state's own past, a second kind of trees, and a flat line ("same as last week"). The neural network gets 35% of the weight.</li>
+<li><strong>Extra inputs:</strong> emergency department visits and the time of year. The trees and the network also see temperature and humidity.</li>
+<li><strong>Extra training data:</strong> the network also learns from COVID-19, RSV and older flu seasons.</li>
+<li><strong>National total:</strong> half from a regression on the national numbers, half from adding up my state forecasts.</li>
+</ul>
+<p>The code is <a href="https://github.com/kawrydav/flusight-locale-models">on GitHub</a>.</p>

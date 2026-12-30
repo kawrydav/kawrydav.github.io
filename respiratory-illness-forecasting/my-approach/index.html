@@ -1,0 +1,25 @@
+---
+layout: part
+title: My approach
+up: /respiratory-illness-forecasting/
+up_name: Respiratory illness forecasting
+---
+<p>My forecasts all follow the same basic recipe. What I change for a particular country or illness is described on its own page.</p>
+
+<h2>1. Correct the newest numbers</h2>
+<p>The first number published for a week is often incomplete, because some reports arrive late. Where I can, I estimate what it will become once everything is in, and start the forecast from there.</p>
+
+<h2>2. Predict growth with several models</h2>
+<p>Each model predicts how much the numbers will grow or shrink from the newest week, on a log scale. I usually combine three kinds:</p>
+<ul>
+<li><strong>Ridge regression</strong>, a simple linear model. It learns from all places together, then adjusts to each place as far as that place's own past supports it.</li>
+<li><strong>Quantile trees</strong>, boosted decision trees that predict each quantile directly. They can pick up combinations, such as fast growth meaning one thing early in a season and another near the peak.</li>
+<li><strong>A small neural network</strong>, which sees the last several weeks and predicts all quantiles at once. I average several copies with different random starts.</li>
+</ul>
+<p>The main inputs are recent growth, the current level and the trend in the wider region.</p>
+
+<h2>3. Blend them</h2>
+<p>The forecast is a weighted average of the models, quantile by quantile. The models make different mistakes, which partly cancel out.</p>
+
+<h2>4. Test every change</h2>
+<p>I replay past weeks and compare the forecasts with what happened, using the numbers as they were first published wherever such copies exist.</p>

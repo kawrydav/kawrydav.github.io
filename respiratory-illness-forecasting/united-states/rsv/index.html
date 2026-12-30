@@ -13,4 +13,11 @@ up_name: United States
 <p>I haven't found a final report for last season like the one for flu. Perhaps the scoring will be similar to the one for <a href="/respiratory-illness-forecasting/united-states/flu/">flu</a>.</p>
 
 <h2>My approach</h2>
-<p>Coming later.</p>
+<p>I use my <a href="/respiratory-illness-forecasting/my-approach/">general approach</a>, with these tweaks:</p>
+<ul>
+<li><strong>Newest numbers:</strong> corrected by hospital beds, as for <a href="/respiratory-illness-forecasting/united-states/flu/">flu</a>.</li>
+<li><strong>Models:</strong> the neural network gets half of the weight, except for national hospital admissions, where it didn't help. It also learns from flu and COVID-19.</li>
+<li><strong>Extra inputs:</strong> emergency department visits and the time of year.</li>
+<li><strong>Short history:</strong> I only use RSV admissions since November 2024, when all hospitals had to start reporting them.</li>
+</ul>
+<p>The code is <a href="https://github.com/kawrydav/rsv-locale-models">on GitHub</a>.</p>
