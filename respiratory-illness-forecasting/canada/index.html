@@ -1,5 +1,115 @@
 ---
-layout: hub
+layout: part
 title: Canada
-hub: canada
+up: /respiratory-illness-forecasting/
+up_name: Respiratory illness forecasting
 ---
+<p>The University of Guelph runs an open forecasting hub for Canada, the <a href="https://4castinghub.uoguelph.ca/challenge-guidelines">AI4Casting Hub</a>. This season it has two challenges, from November 21, 2026 to May 29, 2027. I take part in both, starting with the round of January 2, 2027.</p>
+<div class="table"><table>
+<thead><tr><th></th><th>Hospital beds</th><th>Lab tests</th></tr></thead>
+<tbody>
+<tr><td>What is predicted</td><td>Number of hospital beds occupied by patients with the illness, per week</td><td>Percentage of lab tests for the illness that are positive, per week</td></tr>
+<tr><td>Places</td><td>Ontario and its 6 health regions</td><td>Canada, the 10 provinces and the 3 territories</td></tr>
+<tr><td>Illnesses</td><td>Flu, COVID-19 and RSV</td><td>Flu, COVID-19 and RSV</td></tr>
+<tr><td>Hub's repository</td><td><a href="https://github.com/ai4castinghub/hospitalization-forecast">hospitalization-forecast</a></td><td><a href="https://github.com/ai4castinghub/rvdss-forecast">rvdss-forecast</a></td></tr>
+</tbody>
+</table></div>
+
+<h2>What the hub wants</h2>
+<p>As in the US, each forecast covers the current week and the next three. It consists of 7 quantiles instead of 23, at the levels 0.025, 0.1, 0.25, 0.5, 0.75, 0.9 and 0.975.</p>
+<p>The hospital challenge measures something different from the CDC's hubs: occupied beds instead of new admissions. A patient who stays for two weeks is one admission, but occupies a bed in both weeks. Occupied beds therefore change more slowly.</p>
+<p>There are optional targets too, such as the timing and height of the flu season's peak in Ontario's hospitals. I don't submit those.</p>
+
+<h2>By when</h2>
+<p>Forecasts are due every Saturday by 11:30 PM Toronto time. New data comes out on Friday morning and covers the weeks up to the previous Saturday, so there is a day and a half to make the forecast.</p>
+
+<h2>How it is scored</h2>
+<p>The hub <a href="https://4castinghub.uoguelph.ca/challenge-guidelines">ranks teams</a> by their overall weighted interval score (WIS) in each challenge, which I explain on the <a href="/respiratory-illness-forecasting/united-states/flu/">flu page</a>. The ranking needs all three illnesses and all required places. I haven't found a minimum number of rounds. I can take part in at most 22 of the 28 rounds (79%).</p>
+
+<h2>The ensemble</h2>
+<p>The hub also combines the submitted forecasts into ensembles. Unlike in the CDC's hubs, each quantile is the average of the models' quantiles, not their median.</p>
+
+<h2>What the forecasts are used for</h2>
+<p>The hub <a href="https://github.com/ai4castinghub/hospitalization-forecast">says</a> that it collects the forecasts for hospital beds “to support real-time decision-making and resource allocation”. I haven't found an example of a decision that was based on them.</p>
+
+<h2>My approach</h2>
+<p>I use my <a href="/respiratory-illness-forecasting/my-approach/">general approach</a>. The details below are specific to Canada.</p>
+
+<h3>Primary data</h3>
+<p>I take the following primary data as input:</p>
+<div class="table"><table>
+<thead><tr><th>Name</th><th>Description</th><th>Used for</th><th>Source</th></tr></thead>
+<tbody>
+<tr><td>Occupied beds</td><td>Weekly number of beds occupied by patients with flu, COVID-19 or RSV, for Ontario and its regions</td><td>Hospital beds</td><td><a href="https://www.publichealthontario.ca/en/Data-and-Analysis/Infectious-Disease/Respiratory-Virus-Tool">Public Health Ontario</a></td></tr>
+<tr><td>Hospital admissions</td><td>Weekly number of new hospital patients with each illness, for Ontario and its regions</td><td>Hospital beds</td><td><a href="https://www.publichealthontario.ca/en/Data-and-Analysis/Infectious-Disease/Respiratory-Virus-Tool">Public Health Ontario</a></td></tr>
+<tr><td>Positive lab tests</td><td>Weekly percentage of lab tests that are positive for each illness, nationally and by province and territory. For hospital beds, I only use Ontario's</td><td>Both</td><td><a href="https://www.canada.ca/en/public-health/services/surveillance/respiratory-virus-detections-canada.html">Public Health Agency of Canada</a></td></tr>
+</tbody>
+</table></div>
+<p>Canada alone has few past seasons to learn from. The models therefore also learn from other countries, for which I make no forecasts here:</p>
+<div class="table"><table>
+<thead><tr><th>Name</th><th>Description</th><th>Used for</th><th>Source</th></tr></thead>
+<tbody>
+<tr><td>US hospitals</td><td>Occupied beds and hospital admissions per state, for all three illnesses</td><td>Hospital beds</td><td><a href="https://data.cdc.gov/Public-Health-Surveillance/Weekly-Hospital-Respiratory-Data-HRD-Metrics-by-Ju/mpgq-jmmr/about_data">CDC NHSN</a></td></tr>
+<tr><td>Scottish hospitals</td><td>Occupied beds, hospital admissions and positive lab tests in 11 of Scotland's health board areas</td><td>Hospital beds</td><td><a href="https://www.opendata.nhs.scot/dataset/viral-respiratory-diseases-including-influenza-and-covid-19-data-in-scotland">Public Health Scotland</a></td></tr>
+<tr><td>US lab tests</td><td>Percentage of positive tests in the 10 US health regions, for all three illnesses</td><td>Both</td><td><a href="https://www.cdc.gov/fluview/">CDC FluView</a>, CDC NREVSS</td></tr>
+<tr><td>European lab tests</td><td>Percentage of positive COVID-19 tests in 22 countries</td><td>Lab tests</td><td><a href="https://github.com/EU-ECDC/Respiratory_viruses_weekly_data">ECDC</a></td></tr>
+</tbody>
+</table></div>
+<p>The US hospital data made the biggest difference. In my tests, it reduced the error of the forecasts for Ontario's beds by about 19% in the past year and by 6% in the year before, mostly for flu.</p>
+
+<h3>Input Data Corrections</h3>
+<ul>
+<li><strong>Newest values:</strong> I don't correct Ontario's newest bed counts. They are usually raised later too, but mostly by only a few percent, and I found no data on how many hospitals have reported.</li>
+<li><strong>Missing values:</strong> if a place has no value for the newest week yet, I estimate it from the weeks before and from what is already known for that week, such as the value for all of Ontario or Canada.</li>
+<li><strong>Clearly wrong values:</strong> I replace these by hand, usually with the value of the week before. An example is a flu test positivity of 112.5% in Newfoundland and Labrador. The <a href="https://github.com/kawrydav/canada-locale-models/blob/main/known-errors.csv">full list</a> has four entries so far.</li>
+</ul>
+
+<h3>Model inputs</h3>
+<p>All inputs are on a log scale, so a difference is a growth rate. “The target” stands for the occupied beds or the percentage of positive tests, depending on the challenge.</p>
+<div class="table"><table>
+<thead><tr><th>Name</th><th>Description</th><th>Used for</th></tr></thead>
+<tbody>
+<tr><td>Growth</td><td>Growth of the target in the newest week and in the week before</td><td>Both</td></tr>
+<tr><td>Level</td><td>Newest value relative to the place's own average</td><td>Both</td></tr>
+<tr><td>Wider trend</td><td>Growth of the target in Ontario or in Canada as a whole</td><td>Both</td></tr>
+<tr><td>Season</td><td>Time of year, for flu and RSV only</td><td>Both</td></tr>
+<tr><td>Admissions</td><td>Growth of the hospital admissions in the newest week and in the week before, and admissions relative to occupied beds</td><td>Hospital beds</td></tr>
+<tr><td>Lab tests</td><td>Growth and level of Ontario's percentage of positive tests</td><td>Hospital beds</td></tr>
+<tr><td>Recent and national level</td><td>Newest value relative to the average of the last four weeks, and relative to Canada as a whole</td><td>Lab tests</td></tr>
+<tr><td>Usual weekly change</td><td>Average size of the weekly change over the past 20 weeks</td><td>Lab tests</td></tr>
+<tr><td>Last seven weeks</td><td>The place's own values and those of Ontario or Canada for each week, relative to the newest week. For hospital beds, also the admissions</td><td>Both, network only</td></tr>
+</tbody>
+</table></div>
+
+<h3>Models</h3>
+<p>Each forecast is a weighted average of the models below, quantile by quantile. They are the same kinds of models as on the <a href="/respiratory-illness-forecasting/united-states/flu/">flu page</a>:</p>
+<div class="table"><table>
+<thead><tr><th>Name</th><th>Description</th><th>Weight, hospital beds</th><th>Weight, lab tests</th></tr></thead>
+<tbody>
+<tr><td>Own-past regression</td><td>Ridge regression that only learns from the place's own past</td><td>6%</td><td>–</td></tr>
+<tr><td>Shared regression</td><td>Ridge regression that starts from weights learned on all places, then moves toward each place's own</td><td>11.5%</td><td>–</td></tr>
+<tr><td>Trees</td><td>Boosted decision trees (LightGBM) trained on all places and illnesses together, with a small correction per place</td><td>5%</td><td>12.5%</td></tr>
+<tr><td>Quantile trees</td><td>The same kind of trees, with a separate model for each quantile</td><td>23%</td><td>37.5%</td></tr>
+<tr><td>Flat line</td><td>The newest value stays the same, with a range based on past changes</td><td>4.5%</td><td>–</td></tr>
+<tr><td>Neural network</td><td>Two hidden layers of 64 units, trained first on all countries together, then on Canada alone. Average of 8 networks with different random starts</td><td>50%</td><td>50%</td></tr>
+</tbody>
+</table></div>
+<p><strong>COVID-19 is a special case.</strong> It has become less common from year to year, so comparing it with its average over all years can mislead the models. I train the regressions and trees twice, once with that average and once with the average of the past 52 weeks, and take the mean of the two forecasts.</p>
+
+<h3>What I tried without success</h3>
+<p>I also tested the ideas below on past weeks. None of them made my forecasts clearly better, so I left them out.</p>
+<div class="table"><table>
+<thead><tr><th>Name</th><th>What I tried</th><th>For</th></tr></thead>
+<tbody>
+<tr><td>Wastewater</td><td>Virus levels at treatment plants. For Ontario's flu beds they helped on their own, but not once I also used the lab tests</td><td>Both</td></tr>
+<tr><td>Weather</td><td>Weather data as an additional input</td><td>Lab tests</td></tr>
+<tr><td>Population density</td><td>A fixed value per place. Made-up values worked about as well</td><td>Lab tests</td></tr>
+<tr><td>England</td><td>Occupied beds and admissions in 7 regions, as extra places for the models to learn from</td><td>Hospital beds</td></tr>
+<tr><td>European hospitals</td><td>COVID-19 admissions in 9 countries, as extra places for the network to learn from</td><td>Hospital beds</td></tr>
+<tr><td>Neighboring US states</td><td>Whether the current trend in New York, Michigan, Pennsylvania and Ohio says something about Ontario's next weeks</td><td>Hospital beds</td></tr>
+<tr><td>Admissions first</td><td>Forecasting the admissions, then calculating the occupied beds from them. The calculation works well, but the admissions are hard to forecast</td><td>Hospital beds</td></tr>
+<tr><td>Other parts of the world</td><td>Lab tests for flu and RSV from countries with similar seasons, as extra places for the network to learn from. The gain was tiny</td><td>Lab tests</td></tr>
+</tbody>
+</table></div>
+<p>As in the US, I deliberately <a href="/respiratory-illness-forecasting/united-states/flu/">don&#39;t use</a> Chronos or any other pretrained forecasting model.</p>
+<p>The code is <a href="https://github.com/kawrydav/canada-locale-models">on GitHub</a>.</p>

@@ -1,5 +1,105 @@
 ---
-layout: hub
+layout: part
 title: Japan
-hub: japan
+up: /respiratory-illness-forecasting/
+up_name: Respiratory illness forecasting
 ---
+<p>I started working on Japan at the end of December 2026, shortly after my first submissions to the CDC's hubs. Unlike for the US, Canada and Europe, I didn't find a central hub to which anyone can submit forecasts. I searched in English and Japanese, so one may still exist that I missed.</p>
+<p>I therefore borrowed the concept and the file format of the CDC's hubs and publish my weekly forecasts for flu, COVID-19 and RSV in <a href="https://github.com/kawrydav/japan-respiratory-forecast-hub">a repository of my own</a>. Each forecast is saved there before the values it predicts are published, so anyone can check later how good it was.</p>
+<p>This is a personal project. It has no connection to the Japanese government or its health institute, the JIHS.</p>
+
+<h2>Similar efforts</h2>
+<p>I'm not the only one who forecasts respiratory illnesses in Japan. These are the efforts I found:</p>
+<div class="table"><table>
+<thead><tr><th>Who</th><th>What they forecast</th><th>How it differs from mine</th></tr></thead>
+<tbody>
+<tr><td><a href="https://github.com/Sekine53629/flu-forecast-japan">flu-forecast-japan</a>, a project by the GitHub user Sekine53629</td><td>For each prefecture, the probability that flu reports will reach the levels for the start of the season, an advisory or a warning within 2 to 4 weeks. Updated weekly on a <a href="https://sekine53629.github.io/flu-forecast-japan/">public board</a></td><td>Flu only, and the probability of reaching a level instead of the number of reports</td></tr>
+<tr><td><a href="https://www.medrxiv.org/content/10.64898/2026.10.09.26364706v1">Nakagawa and Yamamura</a></td><td>The number of flu reports in each prefecture, 1 to 4 weeks ahead, as quantiles. This is a research paper (a preprint from October 2026)</td><td>Flu only. I found no forecasts that are published every week</td></tr>
+<tr><td><a href="https://family.saraya.com/kansen/report/">Saraya</a>, a hygiene products company, with Tohoku University</td><td>Whether cases will rise or fall compared with the week before, in four levels, for 10 infectious diseases. Updated weekly</td><td>A direction instead of a number</td></tr>
+<tr><td><a href="https://kansenshoyoho.jp/">Japan Association for Infectious Disease Forecasting</a></td><td>Written outlooks for the flu season, and weekly reports for parts of Tokyo</td><td>Reports by experts, a few per season for the whole country</td></tr>
+</tbody>
+</table></div>
+<p><strong>The first one is closest to what I do.</strong> It started in November 2026, only a month before mine, and works in a strikingly similar way: it uses the same public data, learns from all 47 prefectures together with the same kind of model (LightGBM), runs automatically on GitHub every week, and keeps its past forecasts so that they can be checked.</p>
+
+<h2>What I forecast</h2>
+<p>The main difference from the CDC's hubs is what is counted. Japan's weekly data doesn't come from all hospitals, but from a fixed group of clinics and hospitals, called sentinel sites. The forecast is the average number of new patients per site and week. A value of 10 for flu means that each site reported 10 new flu patients on average. RSV is only reported by the pediatric sites.</p>
+<div class="table"><table>
+<thead><tr><th></th><th>CDC's hubs</th><th>My forecasts for Japan</th></tr></thead>
+<tbody>
+<tr><td>What is predicted</td><td>Number of new hospital admissions</td><td>Number of new patients per sentinel site</td></tr>
+<tr><td>Illnesses</td><td>Flu, COVID-19 and RSV, one hub for each</td><td>The same three, together in one file</td></tr>
+<tr><td>Places</td><td>The states, Washington DC, Puerto Rico and the whole country</td><td>The 47 prefectures and the whole country</td></tr>
+<tr><td>Weeks covered</td><td>4: the current one and the next three</td><td>5: also the week before, which is over but not published yet</td></tr>
+<tr><td>A week runs from</td><td>Sunday to Saturday</td><td>Monday to Sunday</td></tr>
+<tr><td>Quantiles</td><td>23</td><td>The same 23</td></tr>
+<tr><td>Optional targets</td><td>ED shares, sample trajectories, and more for flu</td><td>None</td></tr>
+<tr><td>Newest data</td><td>Up to the previous Saturday, four days before the deadline</td><td>Up to the Sunday before last, usually ten days before the deadline</td></tr>
+<tr><td>Deadline</td><td>Wednesday, 11 PM Eastern Time</td><td>11 PM Japan time on the next weekday after new data comes out, usually a Wednesday</td></tr>
+<tr><td>When</td><td>October or September to May (COVID-19: all year)</td><td>All year</td></tr>
+</tbody>
+</table></div>
+<p>I would have liked to forecast hospital patients as well, but I found no current hospital data per prefecture that can be downloaded.</p>
+<p>The rest works as in the CDC's hubs. There is an automatic check of each file, a weekly report with the weighted interval score, and an ensemble as soon as at least two teams take part. Others are welcome to <a href="https://github.com/kawrydav/japan-respiratory-forecast-hub#taking-part">send their own forecasts</a>. So far, mine are the only ones.</p>
+
+<h2>My approach</h2>
+<p>I use my <a href="/respiratory-illness-forecasting/my-approach/">general approach</a>. The details below are specific to Japan.</p>
+
+<h3>Primary data</h3>
+<div class="table"><table>
+<thead><tr><th>Name</th><th>Description</th><th>Source</th></tr></thead>
+<tbody>
+<tr><td>Reports per site</td><td>Weekly number of new flu, COVID-19 and RSV patients per sentinel site, by prefecture. Flu and RSV since 2013 without the pandemic seasons, COVID-19 since May 2023</td><td><a href="https://id-info.jihs.go.jp/surveillance/idwr/index.html">JIHS</a></td></tr>
+<tr><td>Holidays</td><td>National holidays, New Year and Obon, when most clinics are closed</td><td>Calendar</td></tr>
+<tr><td>Lab tests abroad</td><td>Percentage of positive tests in US health regions (all three illnesses) and in European countries (flu and COVID-19), only used for training</td><td><a href="https://www.cdc.gov/fluview/">CDC FluView</a>, CDC NREVSS, <a href="https://github.com/EU-ECDC/Respiratory_viruses_weekly_data">ECDC</a></td></tr>
+</tbody>
+</table></div>
+
+<h3>Input Data Corrections</h3>
+<p>None are needed for the newest values. Only about 4% of the values are changed after they are first published, and Japan's total changes by just 0.2–0.3% on average. For comparison, the first national value for flu admissions in the US is about 11% too low on average.</p>
+
+<h3>Model inputs</h3>
+<p>All inputs are on a log scale, so a difference is a growth rate.</p>
+<div class="table"><table>
+<thead><tr><th>Name</th><th>Description</th><th>Used by</th></tr></thead>
+<tbody>
+<tr><td>Growth</td><td>Growth of the reports in the newest week and in the week before</td><td>All</td></tr>
+<tr><td>Level</td><td>Newest value relative to the average of the last four weeks, and relative to the prefecture's own average (COVID-19: the average of the past 52 weeks)</td><td>All</td></tr>
+<tr><td>National trend</td><td>Growth of the national value in the newest week and in the week before, and the prefecture's level relative to it</td><td>All</td></tr>
+<tr><td>Usual weekly change</td><td>Average size of the weekly change over the past 20 weeks</td><td>All</td></tr>
+<tr><td>Season</td><td>Time of year, as yearly and half-yearly sine and cosine waves</td><td>All</td></tr>
+<tr><td>Closed days</td><td>Number of weekdays on which most clinics are closed, for each week from the one before the newest to five weeks ahead</td><td>All</td></tr>
+<tr><td>Last seven weeks</td><td>The prefecture's and the national values for each week, relative to the newest week</td><td>Network</td></tr>
+</tbody>
+</table></div>
+
+<h3>Models</h3>
+<p>Each forecast is a weighted average of the models below, quantile by quantile:</p>
+<div class="table"><table>
+<thead><tr><th>Name</th><th>Description</th><th>Weight, flu and COVID-19</th><th>Weight, RSV</th></tr></thead>
+<tbody>
+<tr><td>Quantile trees</td><td>Boosted decision trees (LightGBM) trained on all prefectures and the three illnesses together, with a separate model for each of the 23 quantiles</td><td>75%</td><td>37.5%</td></tr>
+<tr><td>Trees</td><td>The same kind of trees for a single value, with a small correction per prefecture and a range from the model's own past errors</td><td>25%</td><td>12.5%</td></tr>
+<tr><td>Neural network</td><td>Two hidden layers of 64 units, trained first on Japan and the lab tests abroad, then on Japan alone. Average of 8 networks with different random starts</td><td>–</td><td>50%</td></tr>
+</tbody>
+</table></div>
+<p>The network didn't reliably help for flu, COVID-19 or the national value of RSV, so those only use the trees (75% and 25%).</p>
+<p>At the end, I make two adjustments based on how the models missed in past weeks:</p>
+<ul>
+<li><strong>COVID-19 forecasts are lowered</strong>, by about 1% for the first week after the newest published one, up to 12% for the fifth. COVID-19 has fallen by 40–46% per year in Japan since 2023, and the models expected too much. If that decline stops, I will have to remove this adjustment.</li>
+<li><strong>Flu ranges are made 20% wider</strong>, because they contained the actual value too rarely.</li>
+</ul>
+
+<h3>What I tried without success</h3>
+<p>I also tested the ideas below on past weeks. None of them made my forecasts clearly better, so I left them out.</p>
+<div class="table"><table>
+<thead><tr><th>Name</th><th>What I tried</th></tr></thead>
+<tbody>
+<tr><td>Weather</td><td>Weather data as an additional input</td></tr>
+<tr><td>Wastewater</td><td>The national COVID-19 measurements are published one to four months late, too late for a weekly forecast. More recent ones exist for single places, such as Kanagawa, and looked promising there</td></tr>
+<tr><td>Number of clinics</td><td>Sentinel sites per prefecture, also relative to its population, and population density. Made-up values worked just as well</td></tr>
+<tr><td>Older COVID-19 data</td><td>Case counts from 2021 to April 2023, before the sentinel sites began to report COVID-19</td></tr>
+<tr><td>RSV in the US</td><td>Hospital admissions by age, as extra places to learn from. RSV peaks in summer in Japan, but in winter in the US</td></tr>
+</tbody>
+</table></div>
+<p>As in the US, I deliberately <a href="/respiratory-illness-forecasting/united-states/flu/">don&#39;t use</a> Chronos or any other pretrained forecasting model.</p>
+<p>The code is in the <a href="https://github.com/kawrydav/japan-respiratory-forecast-hub">same repository</a> as the forecasts.</p>
