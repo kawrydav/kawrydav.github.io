@@ -36,8 +36,7 @@ up_name: Respiratory illness forecasting
 <li>If the beds aren't known, I do the same calculation with the number of hospitals.</li>
 <li>If that isn't known either, I raise the newest week's admissions by their typical past revision. This is the average across all states, unless a state's own past revisions have been clearly different.</li>
 </ol>
-<p>National admissions are raised by the same percentage as all the states' admissions added together.</p>
-<p>For example, the CDC first published 33,494 national admissions for the week ending December 27, 2025. The value is now 37,499. My correction would have given 37,795.</p>
+<p>For example, California first reported 1,706 admissions for the week ending November 28, 2026. The reporting hospitals had 55,042 beds, about 80% of my estimated total of 68,650. My correction heuristic therefore gives 1,706 × 68,650 / 55,042 = 2,128 admissions. The <em>actual</em> published value is now 2,030, meaning that the correction reduced the error from 16% (too low) to 5% (too high).</p>
 <p><strong>Remaining problems:</strong></p>
 <ul>
 <li><strong>Nearly empty reports.</strong> In some cases, a state's initial report includes almost no data at all, and my correction heuristic falls apart. For example, for the week ending February 14, 2026, only 3 of Alabama's usual 95 hospitals (3%) had reported at first, with a total of 6 admissions. My heuristic would have guessed 190. The true number was 437.</li>
