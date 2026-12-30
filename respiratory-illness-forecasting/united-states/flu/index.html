@@ -69,6 +69,7 @@ up_name: United States
 </table></div>
 
 <h3>Models</h3>
+<p><em>I have used this blend for my submissions since the round of December 26, 2026. The national mix described at the end of this section starts with the round of January 2, 2027.</em></p>
 <p>Each state's forecast is a weighted average of six models, quantile by quantile:</p>
 <div class="table"><table>
 <thead><tr><th>Name</th><th>Description</th><th>Where the quantiles come from</th><th>Weight</th></tr></thead>
@@ -83,4 +84,37 @@ up_name: United States
 </table></div>
 <p>I set the neural network's weight by hand, after testing several values. The other five share the rest in proportions fitted on the 2023–24 to 2025–26 seasons. The weights shown are rounded.</p>
 <p>The national forecast is different: half comes from a ridge regression on the national numbers, and half from adding up my state forecasts.</p>
+<h3>What I tried without success</h3>
+<p>I also tested the ideas below on past seasons. None of them made my forecasts clearly better, so I left them out. Some may still work in another form.</p>
+<p>Data:</p>
+<div class="table"><table>
+<thead><tr><th>Name</th><th>What I tried</th></tr></thead>
+<tbody>
+<tr><td>Wastewater</td><td>Flu A levels measured at treatment plants</td></tr>
+<tr><td>Lab tests</td><td>Share of flu tests that are positive, and which flu strains are circulating</td></tr>
+<tr><td>More hospital data</td><td>Length of stay, share of patients in intensive care, share of patients aged 65 and over</td></tr>
+<tr><td>Neighbors and travel</td><td>Growth in neighboring states and Canadian regions, distances between states, air passenger numbers</td></tr>
+<tr><td>School absences</td><td>Arkansas and New York City</td></tr>
+<tr><td>Emergency calls</td><td>New York City, San Francisco and Montgomery County, Maryland. New York City showed a weak signal, but its data comes out months late</td></tr>
+<tr><td>Local emergency departments</td><td>Whether areas within a state give an early warning for the whole state</td></tr>
+<tr><td>Storms</td><td>Days with heavy rain, snow or strong wind</td></tr>
+<tr><td>Population</td><td>Size and density of each state</td></tr>
+</tbody>
+</table></div>
+<p>Methods:</p>
+<div class="table"><table>
+<thead><tr><th>Name</th><th>What I tried</th></tr></thead>
+<tbody>
+<tr><td>Epidemic model</td><td>A classic SIR model, which tracks how many people can still be infected</td></tr>
+<tr><td>Textbook time series models</td><td>Exponential smoothing, ARIMA and similar methods</td></tr>
+<tr><td>Similar past weeks</td><td>Finding the past weeks most like the current one and seeing what came next</td></tr>
+<tr><td>Recurrent neural network</td><td>A network that reads the past weeks one after another (GRU)</td></tr>
+<tr><td>Learning from recent misses</td><td>Shifting the next forecast by how far off the last one was</td></tr>
+</tbody>
+</table></div>
+
+<h3>A note on Chronos</h3>
+<p><a href="https://github.com/amazon-science/chronos-forecasting">Chronos</a> is a family of forecasting models from Amazon. They come already trained on a large collection of time series of many kinds, so they can forecast a new series without being trained on it first.</p>
+<p>I deliberately don't use Chronos, or any other pretrained forecasting model, in my submissions. Anyone can run those as they are. I want my forecasts to come from my own combination of data, corrections and models. I only use Chronos as a yardstick to compare my models with.</p>
+
 <p>The code is <a href="https://github.com/kawrydav/flusight-locale-models">on GitHub</a>.</p>
