@@ -26,12 +26,61 @@ up_name: United States
 <p>Google "won": its model was the best of the individual teams' submissions.</p>
 
 <h2>My approach</h2>
-<p>I use my <a href="/respiratory-illness-forecasting/my-approach/">general approach</a>, with these tweaks:</p>
+<p>I use my <a href="/respiratory-illness-forecasting/my-approach/">general approach</a>. The details below are specific to flu hospital admissions.</p>
+
+<h3>Primary data</h3>
+<p>For flu, I take the following primary data as input:</p>
+<div class="table"><table>
+<thead><tr><th>Name</th><th>Description</th><th>Source</th></tr></thead>
+<tbody>
+<tr><td>Flu hospital admissions</td><td>Weekly number of new hospital patients with confirmed flu, per state and nationally</td><td><a href="https://data.cdc.gov/Public-Health-Surveillance/Weekly-Hospital-Respiratory-Data-HRD-Metrics-by-Ju/mpgq-jmmr/about_data">CDC NHSN</a></td></tr>
+<tr><td>Hospital reporting</td><td>Number of hospitals that reported each week, and their beds</td><td><a href="https://data.cdc.gov/Public-Health-Surveillance/Weekly-Hospital-Respiratory-Data-HRD-Metrics-by-Ju/mpgq-jmmr/about_data">CDC NHSN</a></td></tr>
+<tr><td>Flu emergency department (ED) share</td><td>Weekly share of ED visits that are due to flu, per state and nationally</td><td><a href="https://data.cdc.gov/Public-Health-Surveillance/NSSP-Emergency-Department-Visit-Trajectories-by-St/rdmq-nq56/about_data">CDC NSSP</a></td></tr>
+<tr><td>Temperature and humidity</td><td>Daily values at each state's center of population</td><td><a href="https://power.larc.nasa.gov/">NASA POWER</a></td></tr>
+<tr><td>Humidity forecast</td><td>Forecast for the rest of the current week, at the same points</td><td><a href="https://open-meteo.com/">Open-Meteo</a></td></tr>
+<tr><td>COVID-19 and RSV</td><td>Weekly hospital admissions and ED shares, used only to train the neural network</td><td><a href="https://data.cdc.gov/Public-Health-Surveillance/Weekly-Hospital-Respiratory-Data-HRD-Metrics-by-Ju/mpgq-jmmr/about_data">CDC NHSN</a>, <a href="https://data.cdc.gov/Public-Health-Surveillance/NSSP-Emergency-Department-Visit-Trajectories-by-St/rdmq-nq56/about_data">CDC NSSP</a></td></tr>
+<tr><td>Earlier flu seasons</td><td>Share of doctor visits for flu-like illness times the share of positive flu tests, 2010–2020 and 2022–23, used only to train the neural network</td><td><a href="https://www.cdc.gov/fluview/">CDC FluView</a></td></tr>
+</tbody>
+</table></div>
+
+<h3>Corrections</h3>
+<p>Before the data goes into the models, I correct the two newest weeks:</p>
 <ul>
-<li><strong>Newest numbers:</strong> the CDC also publishes how many beds the reporting hospitals have. If only half of a state's usual beds are covered, I double its number.</li>
-<li><strong>Models:</strong> six instead of three. I add a second regression that learns only from the state's own past, a second kind of trees, and a flat line ("same as last week"). The neural network gets 35% of the weight.</li>
-<li><strong>Extra inputs:</strong> emergency department visits and the time of year. The trees and the network also see temperature and humidity.</li>
-<li><strong>Extra training data:</strong> the network also learns from COVID-19, RSV and older flu seasons.</li>
-<li><strong>National total:</strong> half from a regression on the national numbers, half from adding up my state forecasts.</li>
+<li><strong>Hospital admissions</strong> are multiplied by the state's usual number of beds divided by the beds of the hospitals that have reported. If only half of the usual beds are covered, the number is doubled. Where this isn't known, I use the typical past revision instead.</li>
+<li><strong>ED shares</strong> are raised by their typical past revision, because the CDC doesn't publish how many emergency departments have reported.</li>
 </ul>
+
+<h3>Model inputs</h3>
+<p>From the corrected data, I calculate the inputs to the models. Admissions and ED shares are on a log scale, so a difference is a growth rate. "All" means every model described below except the flat line.</p>
+<div class="table"><table>
+<thead><tr><th>Name</th><th>Description</th><th>Used by</th></tr></thead>
+<tbody>
+<tr><td>Admissions growth</td><td>Growth in the newest week and in the week before</td><td>All</td></tr>
+<tr><td>Admissions level</td><td>Newest admissions relative to the state's own average</td><td>All</td></tr>
+<tr><td>National growth</td><td>Growth of the national total in the newest week</td><td>All</td></tr>
+<tr><td>Season</td><td>Time of year, as yearly and half-yearly sine and cosine waves</td><td>All</td></tr>
+<tr><td>ED growth</td><td>Growth of the ED share in the newest week and in the week before</td><td>All</td></tr>
+<tr><td>ED growth vs. admissions growth</td><td>Difference between the two, for the same two weeks</td><td>All</td></tr>
+<tr><td>ED level</td><td>ED share relative to what is usual for the current level of admissions</td><td>All</td></tr>
+<tr><td>Season so far</td><td>Running total of the weekly ED share since August</td><td>All</td></tr>
+<tr><td>Weather</td><td>Temperature and humidity of the past week and humidity of the current week, each relative to normal; the past week's humidity itself; normal humidity of the week being predicted</td><td>Trees, network</td></tr>
+<tr><td>Last seven weeks</td><td>Admissions, ED share and national admissions for each week, relative to the newest week</td><td>Network</td></tr>
+</tbody>
+</table></div>
+
+<h3>Models</h3>
+<p>Each state's forecast is a weighted average of six models, quantile by quantile:</p>
+<div class="table"><table>
+<thead><tr><th>Name</th><th>Description</th><th>Where the quantiles come from</th><th>Weight</th></tr></thead>
+<tbody>
+<tr><td>Own-past regression</td><td>Ridge regression trained only on the state's own past</td><td>The model's own past errors</td><td>8%</td></tr>
+<tr><td>Shared regression</td><td>Ridge regression that starts from weights learned on all states, then moves toward the state's own as far as its past supports</td><td>The model's own past errors</td><td>15%</td></tr>
+<tr><td>Trees</td><td>Boosted decision trees (LightGBM) trained on all states together, then adjusted to each state by a small ridge regression</td><td>Errors on seasons left out of the training</td><td>6%</td></tr>
+<tr><td>Quantile trees</td><td>Boosted decision trees (LightGBM) trained on all states together, with a separate model for each of the 23 quantiles</td><td>Predicted directly</td><td>30%</td></tr>
+<tr><td>Neural network</td><td>Two hidden layers of 64 units, trained on the weighted interval score: first on flu, COVID-19, RSV and earlier flu seasons together, then on flu alone. Average of 8 networks with different random starts</td><td>Predicted directly</td><td>35%</td></tr>
+<tr><td>Flat line</td><td>The newest week carried forward</td><td>Past changes over the same number of weeks, all states together</td><td>6%</td></tr>
+</tbody>
+</table></div>
+<p>I set the neural network's weight by hand, after testing several values. The other five share the rest in proportions fitted on the 2023–24 to 2025–26 seasons. The weights shown are rounded.</p>
+<p>The national forecast is different: half comes from a ridge regression on the national numbers, and half from adding up my state forecasts.</p>
 <p>The code is <a href="https://github.com/kawrydav/flusight-locale-models">on GitHub</a>.</p>
