@@ -7,15 +7,17 @@ up_name: United States
 <p>The CDC's flu hub is called <a href="https://github.com/cdcepi/FluSight-forecast-hub">FluSight</a>. This season it runs from October 2026 to May 2027.</p>
 
 <h2>What it wants</h2>
-<p>Mainly weekly hospital admissions. Optionally:</p>
-<ul>
-<li>the share of emergency department visits due to flu</li>
-<li>whether admissions will rise, stay stable or fall</li>
-<li>when the season will peak, and how high</li>
-</ul>
+<p><strong>Main target:</strong> the number of new hospital admissions with confirmed flu per week, for each state, Washington DC, Puerto Rico and the country as a whole. Each forecast covers the current week and the next three, with 23 quantiles for each week.</p>
+<p><strong>Secondary, optional targets</strong>, from highest to lowest priority for the CDC:</p>
+<ol>
+<li>The share of emergency department visits that are due to flu, also as 23 quantiles.</li>
+<li>The probabilities that admissions will increase strongly, increase, stay stable, decrease or decrease strongly.</li>
+<li>The week in which the season will peak, as a probability for each week.</li>
+<li>The number of admissions in the peak week, as 23 quantiles.</li>
+</ol>
 
 <h2>How it is scored</h2>
-<p>I expect the scoring to work as it did last season, which the CDC describes in its <a href="https://www.cdc.gov/flu-forecasting/evaluation/2025-2026-report.html">final report</a>:</p>
+<p>The hub's <a href="https://github.com/cdcepi/FluSight-forecast-hub/blob/main/model-output/README.md#evaluation-criteria">documentation</a> only describes this season's scoring briefly: it names the main score (the WIS, see below), requires at least 75% of the main target's forecasts, and says that past rankings used a log scale. I wasn't able to find a definitive description of the final ranking, but I expect it to work as it did last season, which the CDC describes in its <a href="https://www.cdc.gov/flu-forecasting/evaluation/2025-2026-report.html">final report</a>:</p>
 <ul>
 <li>Only hospital admissions counted, and only for the states and Washington DC, not the national total.</li>
 <li>The score (the WIS or "weighted interval score") is better when the forecast is close to what happened and its range is narrow. A narrow range that misses is penalized.</li>
@@ -23,6 +25,7 @@ up_name: United States
 <li>Each model was compared with the others and with a simple baseline: "same as last week".</li>
 <li>Only models with at least 75% of all forecasts were ranked.</li>
 </ul>
+<p>I started with the round of December 26, 2026, so I can take part in at most 23 of this season's 34 rounds (68%), which is below the required 75%. <strong>This means my 2026/2027 season is mostly a trial run.</strong></p>
 <p>Google "won": its model was the best of the individual teams' submissions.</p>
 
 <h2>My approach</h2>
