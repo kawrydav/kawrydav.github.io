@@ -4,7 +4,7 @@ title: Data corrections
 up: /respiratory-illness-forecasting/
 up_name: Respiratory illness forecasting
 ---
-<p>My models predict the coming weeks from a set of weekly input variables, such as a state's flu-related hospital admissions or the share of its emergency department visits that are due to flu. The most recent values of these variables matter most, but they are also the least reliable: the first published value for a given week is often based on incomplete reports, and is revised over the following weeks as more reports arrive.</p>
+<p>My models predict the coming weeks from a set of weekly input variables, such as a state's flu-related hospital admissions or the share of its emergency department visits that are due to flu. The most recent values of these variables matter most, but they are also the least reliable: the first published value for a given week is often based on incomplete reports from the underlying reporting entities (e.g., hospitals providing weekly admission figures), and is revised over the following weeks as more reports arrive.</p>
 <p>Since the true final value is only known after a forecast is due, I need to use heuristics at the time of submission to guess what the value will be, and give my models this guess instead of the published value. These are the "corrections" on this page.</p>
 <p>For each input variable that needs it, I show how large the revisions are, how I guess the final value, and which problems remain. I also show how much the corrections improve my forecasts.</p>
 
