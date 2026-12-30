@@ -4,25 +4,40 @@ title: United States
 up: /respiratory-illness-forecasting/
 up_name: Respiratory illness forecasting
 ---
-<p>The CDC, the US public health agency, runs three open forecasting hubs. The basics below are the same for all three.</p>
-<ul class="posts">
-<li><a href="/respiratory-illness-forecasting/united-states/flu/">Flu</a></li>
-<li><a href="/respiratory-illness-forecasting/united-states/covid-19/">COVID-19</a></li>
-<li><a href="/respiratory-illness-forecasting/united-states/rsv/">RSV</a></li>
-</ul>
+<p>The CDC, the US public health agency, runs three open forecasting hubs, one per illness. Anyone can submit forecasts to them every week.</p>
+<div class="table"><table>
+<thead><tr><th>Illness</th><th>Name of the hub</th><th>When it takes forecasts</th></tr></thead>
+<tbody>
+<tr><td><a href="/respiratory-illness-forecasting/united-states/flu/">Flu</a></td><td><a href="https://github.com/cdcepi/FluSight-forecast-hub">FluSight</a></td><td>October 2026 to May 2027</td></tr>
+<tr><td><a href="/respiratory-illness-forecasting/united-states/covid-19/">COVID-19</a></td><td><a href="https://github.com/CDCgov/covid19-forecast-hub">COVID-19 Forecast Hub</a></td><td>All year round</td></tr>
+<tr><td><a href="/respiratory-illness-forecasting/united-states/rsv/">RSV</a></td><td><a href="https://github.com/CDCgov/rsv-forecast-hub">RSV Forecast Hub</a></td><td>September 2026 to May 2027</td></tr>
+</tbody>
+</table></div>
+<p>The three hubs work in almost the same way. <strong>This page describes what they have in common.</strong> The page of each illness (linked in the table) covers what is specific to it: extra targets, scoring, and my own data and models. Below, "the illness" stands for flu, COVID-19 or RSV, depending on the hub.</p>
 
-<h2>What the CDC wants</h2>
-<p>Mainly, the number of new hospital admissions per week: for the current week and the next three, for each state, and also for the country as a whole. A forecast isn't a single number but 23 quantiles of a predictive distribution, at the levels 0.01, 0.025, 0.05, 0.10, 0.15, …, 0.95, 0.975 and 0.99. (Note to self: The quantile at level 0.9, for example, is the value that the actual number should stay at or below with probability 0.9.)</p>
-<p>It also asks for numerous additional (but optional) forecasts, including the share of emergency department visits that are due to the illness, sample trajectories over the coming weeks and, for flu, the timing and height of the season's peak.</p>
+<h2>What the hubs want</h2>
+<p><strong>Main target:</strong> the number of new hospital admissions with the illness per week, for each state, Washington DC, Puerto Rico and the country as a whole. Each forecast covers the current week and the next three.</p>
+<p>A forecast isn't a single number but 23 quantiles of a predictive distribution, at the levels 0.01, 0.025, 0.05, 0.10, 0.15, …, 0.95, 0.975 and 0.99. (Note to self: The quantile at level 0.9, for example, is the value that the actual number of admissions should stay at or below with probability 0.9.)</p>
+<p><strong>Optional targets in all three hubs:</strong></p>
+<ul>
+<li>The share of emergency department (ED) visits that are due to the illness, also as 23 quantiles.</li>
+<li>Sample trajectories: possible paths of the admissions or the ED share over the coming weeks.</li>
+</ul>
+<p>Only the flu hub has further targets, such as the timing and height of the season's peak.</p>
 
 <h2>By when</h2>
-<p>Every Wednesday by 11 PM Eastern Time. Dates can shift around holidays.</p>
+<p>All three hubs have the same deadline: every Wednesday by 11 PM Eastern Time. It can shift around holidays.</p>
 
 <h2>What data the CDC provides</h2>
-<p>Usually on the same Wednesday, it publishes per-state hospital admissions and emergency department visits up to the previous Saturday. The hospital numbers are preliminary: official ones follow on Friday and can still be revised later. This has somewhat interesting ramifications for the predictions themselves. The latest number is often incomplete, so a good forecast also has to guess how much it will still change.</p>
+<p>For each of the three illnesses, the CDC publishes the weekly hospital admissions and ED shares per state, up to the previous Saturday. This usually happens on the Wednesday of the deadline, so there is less than a day to make the forecast.</p>
+<p>The newest hospital admissions are preliminary: official values follow on Friday and can still be revised later. The first value is often too low, because some hospitals report late. A good forecast therefore also has to guess how much the newest value will still change (see <a href="/respiratory-illness-forecasting/data-corrections/">Data corrections</a>).</p>
 
 <h2>The ensemble</h2>
-<p>Each week, the submitted forecasts are combined into one, called the ensemble. For flu and COVID-19 it is the median of the teams' forecasts. It is relatively hard to beat: last season, the flu ensemble <a href="https://www.cdc.gov/flu-forecasting/evaluation/2025-2026-report.html">ranked 7th of 39 models</a>.</p>
+<p>Each week, each hub combines the submitted forecasts into one, called the ensemble. In all three hubs, it is the median of the teams' forecasts, quantile by quantile. The ensemble is relatively hard to beat. For example, last season's flu ensemble <a href="https://www.cdc.gov/flu-forecasting/evaluation/2025-2026-report.html">ranked 7th of 39 models</a>. I haven't found such a ranking for COVID-19 or RSV.</p>
 
 <h2>What the forecasts are used for</h2>
-<p>I don't know exactly what the CDC does with these numbers in practice, but it does seem to be more than a fun exercise. The CDC uses the flu ensemble when it <a href="https://www.cdc.gov/flu-forecasting/evaluation/2025-2026-report.html">communicates its forecasts</a>, and says that flu forecasts <a href="https://www.cdc.gov/flu-forecasting/about/index.html">can help</a> people prepare for changes such as a rise in hospitalizations. CDC authors have also <a href="https://academic.oup.com/cid/article/74/5/913/6338173">written</a> that in 2020 the COVID-19 ensemble informed key messages to health officials, policy makers and the public. I haven't found a specific recent decision that was based on these forecasts.</p>
+<p>I don't know exactly what the CDC does with the forecasts in practice, and I haven't found a specific recent decision that was based on them. But it does seem to be more than a fun exercise:</p>
+<ul>
+<li><strong>Flu:</strong> the CDC uses the ensemble when it <a href="https://www.cdc.gov/flu-forecasting/evaluation/2025-2026-report.html">communicates its forecasts</a>, and says that flu forecasts <a href="https://www.cdc.gov/flu-forecasting/about/index.html">can help</a> people prepare for changes such as a rise in hospitalizations.</li>
+<li><strong>COVID-19:</strong> CDC authors have <a href="https://academic.oup.com/cid/article/74/5/913/6338173">written</a> that in 2020 the ensemble informed key messages to health officials, policy makers and the public.</li>
+</ul>
