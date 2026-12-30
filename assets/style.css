@@ -27,3 +27,7 @@ th { color: var(--soft); font-weight: 600; }
 td:first-child { font-weight: 600; min-width: 8rem; }
 td:last-child, th:last-child { padding-right: 0; min-width: 5.5rem; }
 td a { overflow-wrap: normal; }
+figure { margin: 1.5rem 0; }
+figure img { display: block; width: 100%; }
+figcaption { margin-top: .75rem; color: var(--soft); font: .9rem/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+.panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1.5rem 1.25rem; }

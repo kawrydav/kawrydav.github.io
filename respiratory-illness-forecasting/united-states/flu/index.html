@@ -26,6 +26,18 @@ up_name: United States
 <li>Only models with at least 75% of all forecasts were ranked.</li>
 </ul>
 <p>I started with the round of December 26, 2026, so I can take part in at most 23 of this season's 34 rounds (68%), which is below the required 75%. <strong>This means my 2026/2027 season is mostly a trial run.</strong></p>
+<p>This is my first submission, for the national total and the five largest states:</p>
+<figure>
+<div class="panels">
+<img src="/assets/flu/submission-us.svg" width="340" height="230" alt="United States: weekly flu hospital admissions and my forecast of December 26, 2026">
+<img src="/assets/flu/submission-ca.svg" width="340" height="230" alt="California: weekly flu hospital admissions and my forecast of December 26, 2026">
+<img src="/assets/flu/submission-tx.svg" width="340" height="230" alt="Texas: weekly flu hospital admissions and my forecast of December 26, 2026">
+<img src="/assets/flu/submission-fl.svg" width="340" height="230" alt="Florida: weekly flu hospital admissions and my forecast of December 26, 2026">
+<img src="/assets/flu/submission-ny.svg" width="340" height="230" alt="New York: weekly flu hospital admissions and my forecast of December 26, 2026">
+<img src="/assets/flu/submission-pa.svg" width="340" height="230" alt="Pennsylvania: weekly flu hospital admissions and my forecast of December 26, 2026">
+</div>
+<figcaption>Weekly flu hospital admissions. Up to December 19: as published by the CDC before the deadline. Blue: my forecast, starting from my corrected value for December 19. The blue line is the median, and the shaded areas should contain the actual value with probabilities of 50% and 95%. Each chart has its own scale.</figcaption>
+</figure>
 <p>FYI: Google "won" the 2025/2026 season. Its model was the best of the individual teams' submissions.</p>
 
 <h2>My approach</h2>
@@ -86,6 +98,10 @@ up_name: United States
 <tr><td>Flat line</td><td>The newest week carried forward</td><td>Past changes over the same number of weeks, all states together</td><td>6%</td></tr>
 </tbody>
 </table></div>
+<figure>
+<img src="/assets/flu/network.svg" width="640" height="620" alt="Diagram of the neural network: 57 inputs, two layers of 64 nodes and 92 outputs, joined by lines for the strongest connections">
+<figcaption>One of the 8 neural networks, drawn from its actual weights (13,852 parameters in total). The 92 outputs are the 23 quantiles for each of the four weeks. Only the strongest connections are shown: blue for positive weights, red for negative ones.</figcaption>
+</figure>
 <p>I set the neural network's weight by hand, after testing several values. The other five share the rest in proportions fitted on the 2023–24 to 2025–26 seasons. The weights shown are rounded.</p>
 <p>The national forecast is different: half comes from a ridge regression on the national numbers, and half from adding up my state forecasts.</p>
 <h3>What I tried without success</h3>
