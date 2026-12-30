@@ -1,0 +1,21 @@
+:root { color-scheme: light dark; --paper: #fbfcfb; --ink: #1d2826; --soft: #5c6b68; --line: #d9e0de; --link: #0b6b62; }
+@media (prefers-color-scheme: dark) { :root { --paper: #141a19; --ink: #e4eae8; --soft: #9aa8a5; --line: #2c3634; --link: #6cc7bb; } }
+* { box-sizing: border-box; }
+body { margin: 0 auto; max-width: 42rem; padding: 0 1.25rem 4rem; background: var(--paper); color: var(--ink); font: 1.125rem/1.65 Charter, "Bitstream Charter", Cambria, Georgia, serif; }
+header { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; align-items: baseline; justify-content: space-between; padding: 1.5rem 0 1rem; border-bottom: 1px solid var(--line); margin-bottom: 2.5rem; }
+header, time, .date, .back { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 1rem; }
+header a { color: var(--ink); text-decoration: none; padding: .35rem 0; display: inline-block; }
+header a:hover, header a[aria-current] { color: var(--link); text-decoration: underline; text-underline-offset: .3em; }
+.name { font-weight: 650; }
+nav { display: flex; gap: 1.25rem; }
+h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 1rem; text-wrap: balance; }
+h2 { font-size: 1.3rem; line-height: 1.3; margin: 2.5rem 0 .75rem; }
+a { color: var(--link); text-underline-offset: .15em; overflow-wrap: anywhere; }
+a:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
+time, .date { color: var(--soft); font-size: .9rem; }
+.date { margin: -.5rem 0 1.5rem; }
+.posts { list-style: none; padding: 0; margin: 1.5rem 0; }
+.posts li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 1.5rem; padding: .7rem 0; border-bottom: 1px solid var(--line); }
+.back { margin-top: 3rem; }
+img { max-width: 100%; height: auto; }
+pre { overflow-x: auto; }
