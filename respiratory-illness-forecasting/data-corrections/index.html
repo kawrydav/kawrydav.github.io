@@ -40,13 +40,14 @@ up_name: Respiratory illness forecasting
 <p>For example, the CDC first published 33,494 national admissions for the week ending December 27, 2025. The value is now 37,499. My correction would have given 37,795.</p>
 <p><strong>Remaining problems:</strong></p>
 <ul>
-<li><strong>Nearly empty reports.</strong> Alabama's first value for the week ending February 14, 2026 was 6 admissions. My correction would have made it 190. The value is now 437.</li>
+<li><strong>Nearly empty reports.</strong> In some cases, a state's initial report includes almost no data at all, and my correction heuristic falls apart. For example, for the week ending February 14, 2026, only 3 of Alabama's usual 95 hospitals (3%) had reported at first, with a total of 6 admissions. My heuristic would have guessed 190. The true number was 437.</li>
 <li><strong>States that stay off.</strong> Even after the correction, Kentucky's and Oregon's values for the newest week were on average 12–13% too low from October to April, and Idaho's about 17% too high.</li>
 <li><strong>Values that are too high.</strong> I have not attempted to correct these yet. My correction can even make them worse: New Mexico's first value for the week ending February 14, 2026 was 163 admissions, and my correction would have raised it to 184. The value is now 78.</li>
 <li><strong>The week before the newest one.</strong> I correct this week too, but for individual states it doesn't help on average: the error is 4% with or without the correction. Many of these values are already final by then, and raising them adds an error. The national value does improve, from 4% to 3%.</li>
-<li><strong>Errors in the bed counts.</strong> In one release in spring 2026, Colorado was listed with about 16,600 beds instead of its usual 12,200.</li>
-<li><strong>Few old bed counts.</strong> The errors shown above therefore mostly rely on the number of hospitals instead, and on the typical past revision where that wasn't available either.</li>
+<li><strong>Errors in the bed counts.</strong> For the week ending March 28, 2026, Colorado's reporting hospitals were first listed with about 16,600 beds, although the whole state usually has about 12,200. To my heuristic, that looks like a complete report, so it makes no correction, even though only 77 of the usual 92 or so hospitals had reported. Here it did little harm: the first value was 33 admissions, and it is now 34. In other cases, such an error could leave a value that is far too low uncorrected.</li>
+<li><strong>The table mostly tests my fallbacks.</strong> The CDC overwrites its bed counts every week, and I have few copies of what they showed in the past. For most past weeks, I could therefore only test the two fallbacks (number of hospitals and typical past revision), not the calculation with beds that I use now.</li>
 </ul>
+<p><strong>Future work.</strong> In theory, a smarter model could learn to guess the true admissions from the published value and everything else known at the time. I leave this for later.</p>
 
 <h3>ED shares</h3>
 <p>The first published share is usually too low as well, but by less.</p>
