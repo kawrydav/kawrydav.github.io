@@ -9,23 +9,35 @@ up_name: Respiratory illness forecasting
 <p>For each input variable that needs it, I show how large the revisions are, how I guess the final value, and which problems remain. I also show how much the corrections improve my forecasts.</p>
 
 <h2 id="flu">Flu (United States)</h2>
-<p>My <a href="/respiratory-illness-forecasting/united-states/flu/">flu forecasts</a> use two input variables that need correcting: hospital admissions and the share of emergency department (ED) visits that are due to flu. The CDC publishes both on the Wednesday after the week ends, and updates them every week after that. I only correct the newest week and the week before. By the third week, the published values are already close to final: on average, hospital admissions are still off by about 3%, and ED shares by less than 1%.</p>
+<p>My <a href="/respiratory-illness-forecasting/united-states/flu/">flu forecasts</a> use two input variables that need correcting: hospital admissions and the share of emergency department (ED) visits that are due to flu. The CDC publishes both on the Wednesday after the week ends, and updates them every week after that. I only correct the newest week and the week before. By the third week, the published values are already close to final: on average, hospital admissions are only off by about 3%, and ED shares by less than 1%.</p>
 <p>To quantify how wrong the initially published values usually are, I compared them with the CDC's <strong>current</strong> values for the same weeks, over the past year (up to the week ending November 21, 2026).</p>
-<p>In the tables below, "Average error, as published" is the average difference between the initially published value and the current value, in either direction, as a percentage of the current value. "Average error, corrected" is the same for my guess instead of the published value. For this, I applied the correction method I use today to each past week, using only what was known at the time. "Week before" refers to the value after its first update, one week later.</p>
+<p>In the tables below, "Average error, as published" is the average difference between the initially published value and the current value, in either direction, as a percentage of the current value. "Exact" means that the two are the same. "Average error, post-correction" is the remaining error after my heuristic corrections were applied.</p>
 
 <h3>Hospital admissions</h3>
-<p>The first published value is usually too low, because some hospitals haven't reported yet.</p>
+<p>The first published statewide value is usually too low, because not all hospitals report on time.</p>
 <div class="table"><table>
-<thead><tr><th>Data</th><th>Usual direction</th><th>Average error, as published</th><th>Average error, corrected</th></tr></thead>
+<thead><tr><th>Data</th><th>Published value was</th><th>Average error, as published</th><th>Average error, post-correction</th></tr></thead>
 <tbody>
-<tr><td>National, newest week</td><td>Too low in all 39 weeks</td><td>11%</td><td>3%</td></tr>
-<tr><td>National, week before</td><td>Too low in all 40 weeks</td><td>4%</td><td>3%</td></tr>
-<tr><td>States, newest week</td><td>Too low in 85% of cases</td><td>11%</td><td>9%</td></tr>
-<tr><td>States, week before</td><td>Too low in 56% of cases</td><td>4%</td><td>4%</td></tr>
+<tr><td>National, newest week</td><td>too low in all 39 weeks</td><td>11%</td><td>3%</td></tr>
+<tr><td>National, week before</td><td>too low in all 40 weeks</td><td>4%</td><td>3%</td></tr>
+<tr><td>States, newest week</td><td>too low in 85% of cases, exact in 12%, too high in 4%</td><td>11%</td><td>9%</td></tr>
+<tr><td>States, week before</td><td>too low in 56% of cases, exact in 41%, too high in 3%</td><td>4%</td><td>4%</td></tr>
 </tbody>
 </table></div>
 <p>States with fewer than 20 admissions in a week are left out. The averages hide some large misses: in 11% of cases, a state's first value for the newest week was more than 25% too low.</p>
-<p><strong>Correction.</strong> The CDC also publishes how many beds the reporting hospitals have. I multiply the admissions by the state's usual number of beds divided by the beds of the hospitals that have reported. "Usual" is the median of the weeks two to five before the newest one. The value is never lowered. Where beds aren't known, I count hospitals instead, and where that isn't known either, I use the typical past revision. National admissions are raised by as much as all the states together.</p>
+<p><strong>Correction heuristic.</strong> The CDC's published statewide admission figures also include two measures that roughly indicate how <em>complete</em> those figures may be:</p>
+<ol>
+<li>the number of hospitals reporting and, more importantly,</li>
+<li>the total number of beds of those reporting hospitals.</li>
+</ol>
+<p>By dividing the latter by the <em>total</em> number of beds among all of the state's hospitals, I get a rough indication of how complete the reported admissions are. I then divide the admissions by this completeness. For example, if the reporting hospitals have 80% of the state's beds, 100 reported admissions become 125.</p>
+<p>The total number of beds is not straightforward to calculate, because each week's figure only covers the hospitals that reported. To estimate it, I take the median of the bed figures from two to five weeks before the newest week, by when nearly all hospitals have reported. If the newest week has more beds than that, I leave the admissions as they are.</p>
+<p>When the information is missing, I fall back in this order:</p>
+<ol>
+<li>If the beds aren't known, I do the same calculation with the number of hospitals.</li>
+<li>If that isn't known either, I raise the newest week's admissions by their typical past revision. This is the average across all states, unless a state's own past revisions have been clearly different.</li>
+</ol>
+<p>National admissions are raised by the same percentage as all the states' admissions added together.</p>
 <p>For example, the CDC first published 33,494 national admissions for the week ending December 27, 2025. The value is now 37,499. My correction would have given 37,795.</p>
 <p><strong>Remaining problems:</strong></p>
 <ul>
@@ -39,16 +51,16 @@ up_name: Respiratory illness forecasting
 <h3>ED shares</h3>
 <p>The first published share is usually too low as well, but by less.</p>
 <div class="table"><table>
-<thead><tr><th>Data</th><th>Usual direction</th><th>Average error, as published</th><th>Average error, corrected</th></tr></thead>
+<thead><tr><th>Data</th><th>Published value was</th><th>Average error, as published</th><th>Average error, post-correction</th></tr></thead>
 <tbody>
-<tr><td>National, newest week</td><td>Too low in all 34 weeks</td><td>4%</td><td>2%</td></tr>
-<tr><td>National, week before</td><td>Too low in 30 of 36 weeks</td><td>1%</td><td>1%</td></tr>
-<tr><td>States, newest week</td><td>Too low in 87% of cases</td><td>4%</td><td>3%</td></tr>
-<tr><td>States, week before</td><td>Too low in 61% of cases</td><td>1%</td><td>1%</td></tr>
+<tr><td>National, newest week</td><td>too low in all 34 weeks</td><td>4%</td><td>2%</td></tr>
+<tr><td>National, week before</td><td>too low in 30 of 36 weeks, exact in 6</td><td>1%</td><td>1%</td></tr>
+<tr><td>States, newest week</td><td>too low in 87% of cases, exact in 9%, too high in 4%</td><td>4%</td><td>3%</td></tr>
+<tr><td>States, week before</td><td>too low in 61% of cases, exact in 33%, too high in 6%</td><td>1%</td><td>1%</td></tr>
 </tbody>
 </table></div>
 <p>The errors are relative: a share of 4.8% that should be 5% is 4% too low. Shares below 0.2% are left out.</p>
-<p><strong>Correction.</strong> The CDC doesn't publish how many emergency departments have reported. Instead, I raise each state's share by the average percentage by which its past shares were raised within about a month. States with little history are held closer to the average of all states.</p>
+<p><strong>Correction heuristic.</strong> The CDC doesn't publish how many emergency departments have reported. Instead, I raise each state's share by the average percentage by which its past shares were raised within about a month. States with little history are held closer to the average of all states.</p>
 <p><strong>Remaining problems:</strong></p>
 <ul>
 <li><strong>No view of what is missing.</strong> The correction is a typical value. It can't tell whether an unusual number of emergency departments is missing in a given week.</li>
