@@ -12,14 +12,14 @@ up_name: Respiratory illness forecasting
 </ul>
 
 <h2>What the CDC wants</h2>
-<p>Mainly, the number of new hospital admissions per week: for the current week and the next three, for the whole country and for each state. A forecast isn't a single number but 23 quantiles of a predictive distribution, at the levels 0.01, 0.025, 0.05, 0.10, 0.15, …, 0.95, 0.975 and 0.99. The quantile at level 0.9, for example, is the value that the actual number should stay at or below with probability 0.9.</p>
+<p>Mainly, the number of new hospital admissions per week: for the current week and the next three, for each state, and also for the country as a whole. A forecast isn't a single number but 23 quantiles of a predictive distribution, at the levels 0.01, 0.025, 0.05, 0.10, 0.15, …, 0.95, 0.975 and 0.99. (Note to self: The quantile at level 0.9, for example, is the value that the actual number should stay at or below with probability 0.9.)</p>
 <p>It also asks for numerous additional (but optional) forecasts, including the share of emergency department visits that are due to the illness, sample trajectories over the coming weeks and, for flu, the timing and height of the season's peak.</p>
 
 <h2>By when</h2>
 <p>Every Wednesday by 11 PM Eastern Time. Dates can shift around holidays.</p>
 
 <h2>What data the CDC provides</h2>
-<p>Usually on the same Wednesday, it publishes hospital admissions and emergency department visits up to the previous Saturday. The hospital numbers are preliminary: official ones follow on Friday and can still be revised later.</p>
+<p>Usually on the same Wednesday, it publishes per-state hospital admissions and emergency department visits up to the previous Saturday. The hospital numbers are preliminary: official ones follow on Friday and can still be revised later. This has somewhat interesting ramifications for the predictions themselves. The latest number is often incomplete, so a good forecast also has to guess how much it will still change.</p>
 
 <h2>The ensemble</h2>
 <p>Each week, the submitted forecasts are combined into one, called the ensemble. For flu and COVID-19 it is the median of the teams' forecasts. It is relatively hard to beat: last season, the flu ensemble <a href="https://www.cdc.gov/flu-forecasting/evaluation/2025-2026-report.html">ranked 7th of 39 models</a>.</p>
