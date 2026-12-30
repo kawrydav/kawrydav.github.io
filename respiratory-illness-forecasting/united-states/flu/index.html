@@ -26,7 +26,7 @@ up_name: United States
 <li>Only models with at least 75% of all forecasts were ranked.</li>
 </ul>
 <p>I started with the round of December 26, 2026, so I can take part in at most 23 of this season's 34 rounds (68%), which is below the required 75%. <strong>This means my 2026/2027 season is mostly a trial run.</strong></p>
-<p>Google "won": its model was the best of the individual teams' submissions.</p>
+<p>FYI: Google "won" the 2025/2026 season. Its model was the best of the individual teams' submissions.</p>
 
 <h2>My approach</h2>
 <p>I use my <a href="/respiratory-illness-forecasting/my-approach/">general approach</a>. The details below are specific to flu hospital admissions.</p>
@@ -46,13 +46,13 @@ up_name: United States
 </tbody>
 </table></div>
 
-<h3>Corrections</h3>
-<p>Before the data goes into the models, I correct the two newest weeks:</p>
+<h3>Input Data Corrections</h3>
+<p>I correct the following inputs:</p>
 <ul>
-<li><strong>Hospital admissions</strong> are multiplied by the state's usual number of beds divided by the beds of the hospitals that have reported. If only half of the usual beds are covered, the number is doubled. Where this isn't known, I use the typical past revision instead.</li>
-<li><strong>ED shares</strong> are raised by their typical past revision, because the CDC doesn't publish how many emergency departments have reported.</li>
+<li><strong>Hospital admissions</strong> are multiplied by the state's usual number of beds divided by the beds of the hospitals that have reported.</li>
+<li><strong>ED shares</strong> are raised by their typical past revision.</li>
 </ul>
-<p>How wrong the first numbers are, how much the corrections help and which problems remain is described under <a href="/respiratory-illness-forecasting/data-corrections/#flu">Data corrections</a>.</p>
+<p>See <a href="/respiratory-illness-forecasting/data-corrections/#flu">Data corrections</a> for the details, and for how much this helps.</p>
 
 <h3>Model inputs</h3>
 <p>From the corrected data, I calculate the inputs to the models. Admissions and ED shares are on a log scale, so a difference is a growth rate. "All" means every model described below except the flat line.</p>
@@ -94,10 +94,16 @@ up_name: United States
 <div class="table"><table>
 <thead><tr><th>Name</th><th>What I tried</th></tr></thead>
 <tbody>
+<tr><td>Google searches</td><td>How often people search for flu symptoms, flu tests and flu medication. There may be a small signal, but my results were inconclusive</td></tr>
+<tr><td>News</td><td>Number of flu articles on 14 local news sites in Arkansas, and flu coverage and cancelled events in a worldwide news database (GDELT)</td></tr>
 <tr><td>Wastewater</td><td>Flu A levels measured at treatment plants</td></tr>
 <tr><td>Lab tests</td><td>Share of flu tests that are positive, and which flu strains are circulating</td></tr>
 <tr><td>More hospital data</td><td>Length of stay, share of patients in intensive care, share of patients aged 65 and over</td></tr>
 <tr><td>Neighbors and travel</td><td>Growth in neighboring states and Canadian regions, distances between states, air passenger numbers</td></tr>
+<tr><td>Season peaks in other states</td><td>Whether peaks elsewhere tell if a state has already peaked. The South tends to peak earlier, but the order varies too much from season to season</td></tr>
+<tr><td>Age groups</td><td>Whether ED visits of children or people aged 65 and over give an earlier warning (Texas)</td></tr>
+<tr><td>Nursing homes</td><td>Flu outbreaks in nursing homes in New York State</td></tr>
+<tr><td>Insurance claims</td><td>Flu-related claims in Arkansas</td></tr>
 <tr><td>School absences</td><td>Arkansas and New York City</td></tr>
 <tr><td>Emergency calls</td><td>New York City, San Francisco and Montgomery County, Maryland. New York City showed a weak signal, but its data comes out months late</td></tr>
 <tr><td>Local emergency departments</td><td>Whether areas within a state give an early warning for the whole state</td></tr>
