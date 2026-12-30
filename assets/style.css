@@ -31,3 +31,9 @@ figure { margin: 1.5rem 0; }
 figure img { display: block; width: 100%; }
 figcaption { margin-top: .75rem; color: var(--soft); font: .9rem/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
 .panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1.5rem 1.25rem; }
+.key { display: flex; flex-wrap: wrap; gap: .3rem 1.25rem; margin-bottom: 1rem; color: var(--soft); font: .9rem/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+.key span::before { content: ""; display: inline-block; width: 1.4rem; height: 3px; margin-right: .45rem; vertical-align: .28em; background: currentColor; }
+.key .k-cdc::before { background: #1d2826; } .key .k-me::before { background: #2a78d6; } .key .k-ens::before { background: #eb6834; } .key .k-all::before { background: #b5bdbb; }
+details { margin-top: .75rem; color: var(--soft); font: .9rem/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; overflow-wrap: anywhere; }
+summary { cursor: pointer; }
+@media (prefers-color-scheme: dark) { .key .k-cdc::before { background: #e4eae8; } .key .k-me::before { background: #5b9fee; } .key .k-ens::before { background: #d95926; } .key .k-all::before { background: #5c6b68; } }

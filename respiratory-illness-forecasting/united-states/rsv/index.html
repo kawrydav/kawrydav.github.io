@@ -18,18 +18,26 @@ up_name: United States
 <h2>How it is scored</h2>
 <p>The hub's <a href="https://github.com/CDCgov/rsv-forecast-hub/blob/main/model-output/README.md#evaluation-criteria">documentation</a> only says that forecasts will be evaluated using a variety of metrics, including the WIS or "weighted interval score". I haven't found a final report for last season like the one for flu. Perhaps the scoring will be similar to the one for <a href="/respiratory-illness-forecasting/united-states/flu/">flu</a>, where I describe it in more detail.</p>
 <p>I started with the round of December 26, 2026, so I can take part in at most 23 of this season's 36 rounds (64%). For flu, that would be too few to be ranked. The RSV hub's documentation doesn't mention a minimum.</p>
-<p>This is my first submission, for the national total and the same five states as on the flu page:</p>
+<!-- round -->
+<p>For now, I'm only showing my first submission. These are all models' forecasts for that round, December 26, 2026, for the national total and the five largest states:</p>
 <figure>
+<div class="key"><span class="k-cdc">Published by the CDC</span><span class="k-me">My model</span><span class="k-ens">The hub's ensemble</span><span class="k-all">21 other models</span></div>
 <div class="panels">
-<img src="/assets/rsv/submission-us.svg" width="340" height="248" alt="United States: weekly RSV hospital admissions and my forecast of December 26, 2026">
-<img src="/assets/rsv/submission-ca.svg" width="340" height="248" alt="California: weekly RSV hospital admissions and my forecast of December 26, 2026">
-<img src="/assets/rsv/submission-tx.svg" width="340" height="248" alt="Texas: weekly RSV hospital admissions and my forecast of December 26, 2026">
-<img src="/assets/rsv/submission-fl.svg" width="340" height="248" alt="Florida: weekly RSV hospital admissions and my forecast of December 26, 2026">
-<img src="/assets/rsv/submission-ny.svg" width="340" height="248" alt="New York: weekly RSV hospital admissions and my forecast of December 26, 2026">
-<img src="/assets/rsv/submission-pa.svg" width="340" height="248" alt="Pennsylvania: weekly RSV hospital admissions and my forecast of December 26, 2026">
+<img src="/assets/rsv/round-us.svg" width="340" height="248" alt="United States: weekly RSV hospital admissions and the forecasts of all models for the round of December 26, 2026">
+<img src="/assets/rsv/round-ca.svg" width="340" height="248" alt="California: weekly RSV hospital admissions and the forecasts of all models for the round of December 26, 2026">
+<img src="/assets/rsv/round-tx.svg" width="340" height="248" alt="Texas: weekly RSV hospital admissions and the forecasts of all models for the round of December 26, 2026">
+<img src="/assets/rsv/round-fl.svg" width="340" height="248" alt="Florida: weekly RSV hospital admissions and the forecasts of all models for the round of December 26, 2026">
+<img src="/assets/rsv/round-ny.svg" width="340" height="248" alt="New York: weekly RSV hospital admissions and the forecasts of all models for the round of December 26, 2026">
+<img src="/assets/rsv/round-pa.svg" width="340" height="248" alt="Pennsylvania: weekly RSV hospital admissions and the forecasts of all models for the round of December 26, 2026">
 </div>
-<figcaption>Weekly RSV hospital admissions. Up to December 19: as published by the CDC before the deadline. Blue: my forecast, starting from my corrected value for December 19. The blue line is the median, and the shaded areas should contain the actual value with probabilities of 50% and 95%. Each chart has its own scale.</figcaption>
+<figcaption>Weekly RSV hospital admissions. Black: as published by the CDC before the deadline, up to December 19. The other lines are the medians of the forecasts, drawn from the last published value. The shaded areas are the ranges that should contain the actual value with probabilities of 50% and 95% according to my model. Each chart has its own scale, and a few medians run off the top.</figcaption>
+<details><summary>Whose forecasts these are</summary>
+<p>The forecasts come from the <a href="https://github.com/CDCgov/rsv-forecast-hub/tree/main/model-output">hub's public files</a>, where each team chooses a license. I only show their medians. Models without a stated license are left out, and so are my own test models.</p>
+<p><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>: ACCIDDA-Chromantis, ACCIDDA-insightcast, CEPH-Rtrend_rsv, CFA-PyRenew_H, CFA-PyRenew_HE, CMU-TimeSeries, DMAPRIME-HYB, DMAPRIME-QR, Emory-EpiRSI, Google_SAI-RSVEns, Miutrix-GBQR_ED, NAU-Copycat, NAU-epymorph, NAU-epymorph_strata, NDP-v1, RSVHub-baseline, UGA_flucast-INFLAenza, UM-DeepOutbreak, YHatLabs-Chakra</p>
+<p><a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>: docxology-timesfm, rkrishna-rsv_predictor</p>
+</details>
 </figure>
+<!-- /round -->
 
 <h2>My approach</h2>
 <p>I use my <a href="/respiratory-illness-forecasting/my-approach/">general approach</a>. The details below are specific to RSV hospital admissions.</p>
