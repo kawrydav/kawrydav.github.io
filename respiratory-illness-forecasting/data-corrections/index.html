@@ -4,12 +4,14 @@ title: Data corrections
 up: /respiratory-illness-forecasting/
 up_name: Respiratory illness forecasting
 ---
-<p>My models predict the coming weeks from a set of weekly input variables, such as a state's flu-related hospital admissions or the share of its emergency department visits that are due to flu. The most recent values of these variables matter most, but they are also the least reliable: the first published value for a week is often based on incomplete reports, and is revised over the following weeks as more reports arrive.</p>
-<p>For each input variable that needs it, this page shows how large these revisions are, how I estimate the final value in advance, and which problems remain. It also shows how much the corrections improve my forecasts.</p>
+<p>My models predict the coming weeks from a set of weekly input variables, such as a state's flu-related hospital admissions or the share of its emergency department visits that are due to flu. The most recent values of these variables matter most, but they are also the least reliable: the first published value for a given week is often based on incomplete reports, and is revised over the following weeks as more reports arrive.</p>
+<p>Since the true final value is only known after a forecast is due, I need to use heuristics at the time of submission to guess what the value will be, and give my models this guess instead of the published value. These are the "corrections" on this page.</p>
+<p>For each input variable that needs it, I show how large the revisions are, how I guess the final value, and which problems remain. I also show how much the corrections improve my forecasts.</p>
 
 <h2 id="flu">Flu (United States)</h2>
-<p>My <a href="/respiratory-illness-forecasting/united-states/flu/">flu forecasts</a> use two input variables that need correcting: hospital admissions and the share of emergency department (ED) visits that are due to flu. The CDC publishes both on the Wednesday after the week ends, and updates them every week after that. I correct the newest week and the week before.</p>
-<p>To measure the errors, I compared the values as first published over the past year (up to the week ending November 21, 2026) with the CDC's current values for the same weeks. "Average error" is the average difference between the two, in either direction. "Corrected" is the same after applying my current corrections.</p>
+<p>My <a href="/respiratory-illness-forecasting/united-states/flu/">flu forecasts</a> use two input variables that need correcting: hospital admissions and the share of emergency department (ED) visits that are due to flu. The CDC publishes both on the Wednesday after the week ends, and updates them every week after that. I only correct the newest week and the week before. By the third week, the published values are already close to final: on average, hospital admissions are still off by about 3%, and ED shares by less than 1%.</p>
+<p>To quantify how wrong the initially published values usually are, I compared them with the CDC's <strong>current</strong> values for the same weeks, over the past year (up to the week ending November 21, 2026).</p>
+<p>In the tables below, "Average error, as published" is the average difference between the initially published value and the current value, in either direction, as a percentage of the current value. "Average error, corrected" is the same for my guess instead of the published value. For this, I applied the correction method I use today to each past week, using only what was known at the time. "Week before" refers to the value after its first update, one week later.</p>
 
 <h3>Hospital admissions</h3>
 <p>The first published value is usually too low, because some hospitals haven't reported yet.</p>
