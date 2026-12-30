@@ -4,15 +4,16 @@ title: Data corrections
 up: /respiratory-illness-forecasting/
 up_name: Respiratory illness forecasting
 ---
-<p>The first published number for a week is often incomplete, and forecasts start from exactly that number. This page describes how wrong the first numbers are, how I correct them, what that does to my forecasts, and which problems remain.</p>
+<p>My forecasts start from the latest weekly data, such as the number of patients admitted to hospital with flu in each state. When a week's data is first published, some hospitals haven't reported yet, so the count is usually too low. It is revised over the following weeks as the missing reports arrive.</p>
+<p>This page shows how large these revisions are, how I estimate the final values in advance, how much that improves my forecasts, and which problems remain.</p>
 
 <h2 id="flu">Flu (United States)</h2>
-<p>These corrections apply to the data behind my <a href="/respiratory-illness-forecasting/united-states/flu/">flu forecasts</a>. The CDC publishes a week's numbers on the following Wednesday, when some hospitals haven't reported yet. It then updates them every week.</p>
+<p>These corrections apply to the data behind my <a href="/respiratory-illness-forecasting/united-states/flu/">flu forecasts</a>. The CDC publishes each week's hospital admissions and emergency department (ED) shares on the following Wednesday, and updates them every week after that.</p>
 
-<h3>How wrong the first numbers are</h3>
-<p>I compared the numbers first published over the past year (weeks ending December 6, 2025 to November 21, 2026) with what the CDC shows for the same weeks now. "Average error" is how far off a number is, in either direction. "Corrected" is what my current corrections would have made of it at the time. I left out very small numbers: states with fewer than 20 admissions in a week, and ED shares below 0.2%.</p>
+<h3>How far off the first published values are</h3>
+<p>I compared the admissions and ED shares as first published over the past year (weeks ending December 6, 2025 to November 21, 2026) with the CDC's current values for the same weeks. "Average error" is the average difference between the two, in either direction. "Corrected" is the same after applying my current corrections. I left out very small values: states with fewer than 20 admissions in a week, and ED shares below 0.2%.</p>
 <div class="table"><table>
-<thead><tr><th>Number</th><th>Usual direction</th><th>Average error, as published</th><th>Average error, corrected</th></tr></thead>
+<thead><tr><th>Data</th><th>Usual direction</th><th>Average error, as published</th><th>Average error, corrected</th></tr></thead>
 <tbody>
 <tr><td>Hospital admissions, national, newest week</td><td>Too low in all 39 weeks</td><td>11%</td><td>3%</td></tr>
 <tr><td>Hospital admissions, national, week before</td><td>Too low in all 40 weeks</td><td>4%</td><td>3%</td></tr>
