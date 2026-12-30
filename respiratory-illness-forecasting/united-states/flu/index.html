@@ -117,7 +117,11 @@ up_name: United States
 <tr><td>More hospital data</td><td>Length of stay, share of patients in intensive care, share of patients aged 65 and over</td></tr>
 <tr><td>Neighbors and travel</td><td>Growth in neighboring states and Canadian regions, distances between states, air passenger numbers</td></tr>
 <tr><td>Training on other countries</td><td>Flu data from Canada, eight European countries and Japan, as extra places for the models to learn from. Europe helped slightly in earlier seasons, but not in the past year</td></tr>
+<tr><td>Older hospital data</td><td>Extra seasons from New York State (2012–2020) and Chicago (2015–2020). They helped only as long as there were few recent seasons to learn from</td></tr>
+<tr><td>COVID-19 as a signal</td><td>Whether a COVID-19 wave holds back or delays flu</td></tr>
 <tr><td>Season peaks in other states</td><td>Whether peaks elsewhere tell if a state has already peaked. The South tends to peak earlier, but the order varies too much from season to season</td></tr>
+<tr><td>Daily ED visits</td><td>Whether flu was still speeding up at the end of the newest week. The small gain disappeared when I allowed for later data revisions</td></tr>
+<tr><td>Urgent care visits</td><td>Flu visits to urgent care centers in Virginia</td></tr>
 <tr><td>Age groups</td><td>Whether ED visits of children or people aged 65 and over give an earlier warning (Texas)</td></tr>
 <tr><td>Nursing homes</td><td>Flu outbreaks in nursing homes in New York State</td></tr>
 <tr><td>Insurance claims</td><td>Flu-related claims in Arkansas</td></tr>
@@ -136,6 +140,11 @@ up_name: United States
 <tr><td>Textbook time series models</td><td>Exponential smoothing, ARIMA and similar methods</td></tr>
 <tr><td>Similar past weeks</td><td>Finding the past weeks most like the current one and seeing what came next</td></tr>
 <tr><td>Recurrent neural network</td><td>A network that reads the past weeks one after another (GRU)</td></tr>
+<tr><td>ED share first</td><td>Forecasting the ED share, then converting it into admissions</td></tr>
+<tr><td>Season clock</td><td>Telling the models how many weeks ago the season took off, or how far along the current wave is</td></tr>
+<tr><td>Combinations of inputs</td><td>About 19,000 combinations of up to three inputs, including squares and cubes. The best ones on past seasons failed on the current one</td></tr>
+<tr><td>Different models by phase</td><td>One model while flu is growing, another one otherwise</td></tr>
+<tr><td>Adaptive ranges</td><td>Making the forecast range wider or narrower depending on how large recent errors were</td></tr>
 <tr><td>Learning from recent misses</td><td>Shifting the next forecast by how far off the last one was</td></tr>
 </tbody>
 </table></div>
