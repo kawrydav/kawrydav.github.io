@@ -37,9 +37,20 @@ up_name: Respiratory illness forecasting
 <li>If that isn't known either, I raise the newest week's admissions by their typical past revision. This is the average across all states, unless a state's own past revisions have been clearly different.</li>
 </ol>
 <p>For example, California first reported 1,706 admissions for the week ending November 28, 2026. The reporting hospitals had 55,042 beds, about 80% of my estimated total of 68,650. My correction heuristic therefore gives 1,706 × 68,650 / 55,042 = 2,128 admissions. The <em>actual</em> published value is now 2,030, meaning that the correction reduced the error from 16% (too low) to 5% (too high).</p>
+<p id="failed-reports"><strong>Failed reports.</strong> Sometimes a state's first report is nearly empty, because almost none of its hospitals have reported yet. Those few hospitals say little about the whole state, so scaling up their admissions gives a poor guess. In these cases, I ignore the published value and use an <em>expected</em> value instead. This is the lower of two figures: the admissions of the week before, and the median of the four weeks before the newest. I then multiply it by the median growth of all states in the newest week.</p>
+<p>I treat a state's newest value as a failed report if all of these are true:</p>
+<ol>
+<li>The published value is less than about a quarter of the expected value.</li>
+<li>The expected value is at least 20 admissions. In smaller states, a big drop can be chance.</li>
+<li>The state's ED share didn't fall by 30% or more in the same week. If it did, the drop in admissions is probably real.</li>
+<li>More than half of the state's usual hospital beds are missing from the report.</li>
+</ol>
+<p>The expected value is then raised by the typical past revision, as in the second fallback above. For example, New Jersey first reported 35 admissions for the week ending March 22, 2025. Scaling this up gives 241, and the expected value gives 304. The published value is now 345, so the error falls from 30% to 12%.</p>
+<p>In the CDC's releases since September 2023, this rule finds six failed reports: three from Puerto Rico, two from Alabama and one from New Jersey. All six values were later revised to at least nine times the first value. Using the expected value reduces their average error from 43% to 23%, although two of the six get slightly worse.</p>
+<p>I use the same rule for COVID-19 and RSV, but without the fourth condition: on past COVID-19 releases, it had no false alarms without it.</p>
 <p><strong>Remaining problems:</strong></p>
 <ul>
-<li><strong>Nearly empty reports.</strong> In some cases, a state's initial report includes almost no data at all, and my correction heuristic falls apart. For example, for the week ending February 14, 2026, only 3 of Alabama's usual 95 hospitals (3%) had reported at first, with a total of 6 admissions. My heuristic would have guessed 190. The true number was 437.</li>
+<li><strong>Failed reports.</strong> The expected value is only a rough guess. For the week ending February 14, 2026, only 3 of Alabama's usual 95 hospitals (3%) had reported at first, with a total of 6 admissions. My rule gives 227. The true number was 437.</li>
 <li><strong>States that stay off.</strong> Even after the correction, Kentucky's and Oregon's values for the newest week were on average 12–13% too low from October to April, and Idaho's about 17% too high.</li>
 <li><strong>Values that are too high.</strong> I have not attempted to correct these yet. My correction can even make them worse: New Mexico's first value for the week ending February 14, 2026 was 163 admissions, and my correction would have raised it to 184. The value is now 78.</li>
 <li><strong>The week before the newest one.</strong> I correct this week too, but for individual states it doesn't help on average: the error is 4% with or without the correction. Many of these values are already final by then, and raising them adds an error. The national value does improve, from 4% to 3%.</li>

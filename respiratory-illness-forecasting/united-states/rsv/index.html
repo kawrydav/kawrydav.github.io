@@ -50,11 +50,10 @@ up_name: United States
 <h3>Input Data Corrections</h3>
 <p>I correct the following inputs, in the same way as for flu:</p>
 <ul>
-<li><strong>Hospital admissions</strong> are multiplied by the state's usual number of beds divided by the beds of the hospitals that have reported.</li>
+<li><strong>Hospital admissions</strong> are multiplied by the state's usual number of beds divided by the beds of the hospitals that have reported. If a report is nearly empty, I replace it with the value expected from the weeks before.</li>
 <li><strong>ED shares</strong> are raised by their typical past revision.</li>
 </ul>
-<p>There is one more rule: if a state's newest admissions are less than about a quarter of what the weeks before suggest, and its ED share didn't drop sharply too, I treat the value as a failed report and replace it with the expected one.</p>
-<p>See <a href="/respiratory-illness-forecasting/data-corrections/#flu">Data corrections</a> for how the first two work. The error figures there are for flu.</p>
+<p>See <a href="/respiratory-illness-forecasting/data-corrections/#flu">Data corrections</a> for the details. The error figures there are for flu.</p>
 
 <h3>Model inputs</h3>
 <p>From the corrected data, I calculate the inputs to the models. Admissions and ED shares are on a log scale, so a difference is a growth rate. "All" means every model described below.</p>
