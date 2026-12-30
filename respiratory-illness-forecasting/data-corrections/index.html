@@ -30,7 +30,7 @@ up_name: Respiratory illness forecasting
 <li>the total number of beds of those reporting hospitals.</li>
 </ol>
 <p>By dividing the latter bed count by the <em>total</em> number of beds among all of the state's hospitals, I get a rough indication of how complete the reported admissions might be. I then divide the admissions by this completeness. For example, if the reporting hospitals have 80% of the state's beds, 100 reported admissions become 125.</p>
-<p>The total number of beds in a given state is not straightforward to calculate, because each week's figure only covers the hospitals that reported. To estimate it, I take the median of the bed figures from two to five weeks before the newest week, by when nearly all hospitals have reported. If the newest week has more beds than that, I leave the admissions as they are.</p>
+<p>The total number of beds in a given state at a given point in time is, as far as I know, not published: the CDC's weekly figure only covers the hospitals that reported, and the true total changes slightly over time. I therefore estimate the total as the median of the bed figures from two to five weeks before the newest week, by when nearly all hospitals have reported. If the newest week has more beds than that, I leave the admissions as they are.</p>
 <p>When the information is missing, I fall back in this order:</p>
 <ol>
 <li>If the beds aren't known, I do the same calculation with the number of hospitals.</li>
