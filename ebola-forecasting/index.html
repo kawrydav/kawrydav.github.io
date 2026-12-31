@@ -125,7 +125,8 @@ description: Weekly forecasts for the 2026 Ebola outbreak in the Democratic Repu
 <li><em>M</em> (movement): current cases in all other zones, weighted by how many people move from there to this zone</li>
 <li><em>P</em> (population): number of people living in the zone</li>
 </ul>
-The exact formula is:
+Ebola spreads with people, so I chose properties that say how likely an infected person is to travel to a zone. This follows the idea of a <em>gravity model</em>, in which places affect each other more, the closer and larger they are. Such models also described the <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5108957/">spread of Ebola in West Africa</a> well. I kept it to three because there is little to learn from: only 68 zones have had their first case since mid-April. With more properties, the model could easily mistake chance for a pattern. I also tried adding a fourth property, one at a time: health facilities, movements of displaced people, refugee sites, and violent events. None of them reliably improved the forecasts. Vaccinations may matter too, but I haven't found numbers for single health zones.
+<br>The exact formula is:
 <br><em>&lambda;</em> = exp(<em>&beta;</em><sub>0</sub> + <em>&beta;</em><sub>1</sub><em>R</em> + <em>&beta;</em><sub>2</sub><em>M</em> + <em>&beta;</em><sub>3</sub><em>P</em>)
 <br>where the <em>&beta;</em>s are learned from the data, and <em>&lambda;</em> is the expected rate of first cases. The probability of a first case in a given week is then
 <br><em>p</em> = 1 &minus; exp(&minus;<em>&lambda;</em>)</li>
@@ -164,6 +165,7 @@ Both factors are based on few cases. To keep a single one from having too much i
 <tr><td>Trends</td><td>Letting a recent rise or fall continue. I also tested this on the outbreaks in West Africa (2014–2015) and in the Kivu region of Congo (2018–2020)</td></tr>
 <tr><td>Weather</td><td>Temperature, rain and humidity</td></tr>
 <tr><td>Travel between affected zones</td><td>Whether connections between zones tell how cases will be divided among them. Travel only helped for zones without cases so far</td></tr>
+<tr><td>More clues for first cases</td><td>Health facilities (<a href="https://doi.org/10.7916/f1ft-y872">GRID3</a>), movements of displaced people (<a href="https://dtm.iom.int/">IOM</a>), refugee sites (<a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>), and violent events (<a href="https://ucdp.uu.se/">UCDP</a>)</td></tr>
 <tr><td>Local differences</td><td>A separate learned effect for each province and health zone</td></tr>
 <tr><td>Other clues in the daily reports</td><td>Deaths outside treatment centers, safe burials, and how many contacts of patients are being followed</td></tr>
 </tbody>
