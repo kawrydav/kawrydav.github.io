@@ -4,17 +4,18 @@ title: Ebola forecasting
 description: Weekly forecasts for the 2026 Ebola outbreak in the Democratic Republic of the Congo
 ---
 <h1>Ebola forecasting</h1>
-<p>In 2026, an outbreak of Ebola began in the Democratic Republic of the Congo. It is caused by the Bundibugyo virus, one of the viruses behind the disease. The <a href="https://github.com/InsightNet-US/BDBV-Modeling-Hub">BDBV Modeling Hub</a> collects weekly forecasts of its confirmed cases from different teams. BDBV stands for Bundibugyo virus. The hub is run by US research centers together with the University of Kinshasa and Congo's public health institute, the INSP.</p>
-<p>I plan to take part from the round of January 9, 2027. I haven't submitted anything yet.</p>
+<p>In 2026, an outbreak of Ebola began in the Democratic Republic of the Congo. The <a href="https://github.com/InsightNet-US/BDBV-Modeling-Hub/tree/main/target-data">first recorded case</a> was in March, and on May 17 the World Health Organization declared a <a href="https://www.who.int/news/item/17-05-2026-epidemic-of-ebola-disease-in-the-democratic-republic-of-the-congo-and-uganda-determined-a-public-health-emergency-of-international-concern">public health emergency of international concern</a>. This particular outbreak is caused by the Bundibugyo virus and is by far the largest so far of this type of Ebola. As of December 30, 2026, there have been <a href="https://en.wikipedia.org/wiki/2026_Ebola_epidemic">approximately 14,200 confirmed cases</a> in the country, with a 51% fatality rate.</p>
+<p>The <a href="https://github.com/InsightNet-US/BDBV-Modeling-Hub">BDBV Modeling Hub</a> is a joint effort by two US research centers (<a href="https://accidda.org">ACCIDDA</a> and <a href="https://epiengage.org">epiENGAGE</a>), the <a href="https://espkinshasa.net/">Kinshasa School of Public Health</a> and Congo's public health institute, the <a href="https://insp.cd/">INSP</a>, to collect weekly forecasts of confirmed Ebola cases for the current outbreak. I am not sure exactly where the forecasts go or what they are used for. Since the INSP is a partner, they may help to see where cases are likely to rise next, and to plan staff, treatment beds and supplies.</p>
+<p>I plan to take part from the round of January 9, 2027. I haven't submitted anything yet. Here I outline my approach.</p>
 
-<h2>What it wants</h2>
-<p><strong>Main target:</strong> the number of confirmed cases per week, counted by the week in which people fell ill. Teams can choose which places to cover: the whole country, its 26 provinces and its 519 health zones.</p>
+<h2>What the hub collects</h2>
+<p><strong>Main target:</strong> the number of confirmed cases per week, counted by the week in which people fell ill. Teams can choose which places to cover: the whole country, its 26 provinces, its 519 health zones, or any combination thereof.</p>
 <p>Cases are often reported days or weeks after people fall ill, so the numbers for recent weeks are incomplete. The hub therefore asks for two things:</p>
 <ul>
 <li><strong>Nowcasts:</strong> how many cases the past weeks will have once all reports are in.</li>
 <li><strong>Forecasts:</strong> how many cases there will be in the current week and the next three.</li>
 </ul>
-<p>Instead of quantiles, each team sends 100 sample trajectories for each place. Each one is a possible course of the outbreak from week to week.</p>
+<p>Instead of quantiles (like those asked for by the <a href="/respiratory-illness-forecasting/united-states/flu/">CDC's FluSight hub</a>), each team sends 100 sample trajectories for each place. Each one is a possible course of the outbreak from week to week.</p>
 <p><strong>Second target:</strong> the effective reproduction number, which is how many people each infected person infects on average. I don't submit it for now.</p>
 
 <h2>How it is scored</h2>
@@ -26,7 +27,9 @@ description: Weekly forecasts for the 2026 Ebola outbreak in the Democratic Repu
 </ul>
 
 <h2>My approach</h2>
-<p>There is much less data than for flu: one outbreak, a few affected provinces and less than a year of numbers. My model is therefore simpler, without machine learning models such as trees or neural networks. Most of the work goes into estimating how many people have fallen ill recently.</p>
+<p>My approach is built around one question: how many people are falling ill right now? The newest numbers can't answer it directly, because many recent cases haven't been reported yet. I estimate how many are missing from past reporting delays, and check the result against a second source, the daily reports of the INSP.</p>
+<p>This estimate is the starting point for everything else. I assume that the coming weeks will stay at about the same level, with a range that gets wider over time. I then divide the cases among the health zones, and estimate how likely the disease is to reach new ones.</p>
+<p>This approach is simpler than the ones I use for my <a href="/respiratory-illness-forecasting/">respiratory illness forecasts</a>, because there is less to learn from: the outbreak is less than a year old, it has affected only a few provinces, and there were few similar outbreaks before it.</p>
 
 <h3>Primary data</h3>
 <div class="table"><table>
