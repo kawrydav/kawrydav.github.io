@@ -29,7 +29,7 @@ description: Weekly forecasts for the 2026 Ebola outbreak in the Democratic Repu
 
 <h2>My approach</h2>
 <h3>Nowcasting</h3>
-<p>I estimate missing cases by 1) applying adjustments learned from past reporting delays and 2) further adjusting the numbers based on a second report, the daily Ebola situation report of the INSP (see <a href="#input-data-corrections">below</a> for more details).</p>
+<p>I estimate missing cases by 1) applying adjustments learned from past reporting delays and 2) further adjusting the numbers based on a second report, the daily Ebola situation report of the INSP (see <a href="#nowcasting">below</a> for more details).</p>
 
 <h3>Forecasting</h3>
 <p>My model uses <em>random walks</em> to predict future values based on the nowcasted current values. I use random walks because recent rises and falls seem to be a poor guide to what comes next: they rarely lasted in earlier Ebola outbreaks, and with incomplete numbers, some of them aren't even real. A random walk also needs very little data to learn from. I outline this in more detail <a href="#why-random-walks">below</a>.</p>
@@ -46,30 +46,36 @@ description: Weekly forecasts for the 2026 Ebola outbreak in the Democratic Repu
 </tbody>
 </table></div>
 
-<h3 id="input-data-corrections">Input Data Corrections</h3>
-<p>I correct the case numbers of the most recent weeks in two steps:</p>
-<ul>
-<li><strong>Missing cases:</strong> past delays show what share of a week's cases is usually known after one week, two weeks and so on. I use these shares to estimate how many cases are still missing.</li>
-<li><strong>Comparison with the daily reports:</strong> sometimes the hub's data arrives later than usual, which can look like a fall in cases. If the daily reports suggest a higher or lower level than my own estimate, I move halfway toward them.</li>
-</ul>
+<h3 id="nowcasting">Nowcasting in detail</h3>
+<p><strong>1. Learn how quickly cases are reported.</strong> The list of observed reporting delays lets me rebuild what was known at any earlier point in time. I compare each weekly update with the next one, and measure how much the number of cases for a given week still grew. Recent updates count most, because reporting can speed up or slow down. Provinces with few cases borrow from the whole country.</p>
+<p><strong>2. Correct for the hub's own delay.</strong> The hub's case numbers know a little less about the newest weeks than the list of delays suggests. I measure this gap in the hub's earlier releases, separately for Ituri and Nord-Kivu, the two provinces with the most cases. The result is the share of a week's cases that is already known. In the release of December 27, 2026, I estimated:</p>
+<div class="table"><table>
+<thead><tr><th>Week in which people fell ill</th><th>Country</th><th>Ituri</th><th>Nord-Kivu</th></tr></thead>
+<tbody>
+<tr><td>Newest week</td><td>26%</td><td>36%</td><td>18%</td></tr>
+<tr><td>One week earlier</td><td>77%</td><td>87%</td><td>67%</td></tr>
+<tr><td>Two weeks earlier</td><td>96%</td><td>100%</td><td>91%</td></tr>
+</tbody>
+</table></div>
+<p>If 67 cases are known in Nord-Kivu for a week of which 67% should be known, I expect about 100 in the end.</p>
+<p><strong>3. Smooth the numbers.</strong> Weekly numbers jump around by chance, so I estimate the level behind them, and trust the more complete weeks more. The newest week doesn't influence the level at all, because so few of its cases are known. They only serve as a minimum.</p>
+<p><strong>4. Compare with the daily situation reports.</strong> Sometimes the hub's data arrives later than usual, which can look like a fall in cases. The INSP's reports count cases by the day they were reported, so they show such a gap sooner. I compare the cases reported in the last three weeks with those of the eight weeks before, and calculate which level this suggests. Then I move my estimate halfway toward it. Ituri and Nord-Kivu are compared with their own totals, all other provinces with the country's.</p>
+<p><strong>5. Go from provinces to health zones.</strong> The hub publishes the cases reported so far for each health zone, but reporting delays only for each province. Most zones also have too few cases to learn from. I therefore estimate the missing cases for a whole province, and then assign them to its zones based on where its cases of the last six weeks were.</p>
 
-<h3>Model</h3>
-<p>The hub publishes the cases reported so far for the country, each province and each health zone, but reporting delays only for each province. Most zones also have too few cases to learn from. I therefore estimate the missing and future cases for a whole province first, and then assign them to its zones.</p>
+<h3 id="forecasting">Forecasting in detail</h3>
 <p>The forecast is made in these steps:</p>
 <div class="table"><table>
 <thead><tr><th>Step</th><th>Description</th></tr></thead>
 <tbody>
-<tr><td>Current level</td><td>I smooth the corrected numbers to estimate how many people currently fall ill per week. The newest week only counts as a minimum, because most of its cases are still missing</td></tr>
-<tr><td>Coming weeks</td><td>The level stays about the same, and the range gets wider with each week</td></tr>
-<tr><td>Zones with recent cases</td><td>They share their province's missing and future cases, based on how many cases they had recently</td></tr>
+<tr><td>Country and provinces</td><td>A random walk starts from the nowcasted level. Each week, it is equally likely to go up or down, so the middle of the forecast stays flat and the range gets wider. The size of the steps comes from how much the level usually changed from week to week</td></tr>
+<tr><td>Zones with recent cases</td><td>They get a share of their province's future cases, in the same way as for the missing ones</td></tr>
 <tr><td>Zones without cases so far</td><td>They get a probability of a first case, which depends on their population and on how well they are connected to affected zones. It is higher if the daily reports already name the zone as affected</td></tr>
 <tr><td>Zones without cases for 10 weeks or more</td><td>They get a probability that cases return, which depends on how long they have been without cases and on cases nearby</td></tr>
 </tbody>
 </table></div>
 
 <h3 id="why-random-walks">Why random walks</h3>
-<p>In a random walk, the level takes a random step up or down each week. Both are equally likely, so the middle of the forecast stays flat. The steps add up, so the range gets wider the further I look ahead.</p>
-<p>I compared this with two alternatives:</p>
+<p>I compared random walks with two alternatives:</p>
 <ul>
 <li><strong>Following the trend.</strong> My first model let a recent rise or fall continue, and its forecasts for the coming weeks were much worse. In the outbreaks in West Africa (2014–2015) and in the Kivu region of Congo (2018–2020), only a small part of a recent change carried on into the following weeks.</li>
 <li><strong>Decision trees and neural networks</strong>, which I use for my <a href="/respiratory-illness-forecasting/">respiratory illness forecasts</a>. I trained them on this outbreak and the two earlier ones. They did better on the weeks from July to September, but clearly worse on the most recent ones, where they expected too few cases. There may simply be too little data for them to learn from.</li>
