@@ -38,8 +38,7 @@ description: Weekly forecasts for the 2026 Ebola outbreak in the Democratic Repu
 <div class="table"><table>
 <thead><tr><th>Name</th><th>Description</th><th>Source</th></tr></thead>
 <tbody>
-<tr><td>Confirmed cases</td><td>Weekly number of confirmed cases by the week people fell ill, for the country, provinces and health zones</td><td><a href="https://github.com/InsightNet-US/BDBV-Modeling-Hub/tree/main/target-data">BDBV Modeling Hub</a></td></tr>
-<tr><td>Observed reporting delays</td><td>A ready-made list published by the hub, with one line per case: the province, the week in which the person fell ill, and the number of days until the case was reported. Cases without a known first day of illness are missing</td><td><a href="https://github.com/InsightNet-US/BDBV-Modeling-Hub/tree/main/auxiliary-data">BDBV Modeling Hub</a></td></tr>
+<tr><td>Confirmed cases</td><td>Weekly number of confirmed cases by the week people fell ill, for the country, provinces and health zones. The hub releases new numbers every week and keeps all earlier releases</td><td><a href="https://github.com/InsightNet-US/BDBV-Modeling-Hub/tree/main/target-data">BDBV Modeling Hub</a></td></tr>
 <tr><td>Daily situation reports</td><td>Total of confirmed cases by the day they were reported, and names of newly affected health zones</td><td><a href="https://insp.cd/">INSP</a></td></tr>
 <tr><td>Travel</td><td>Travel times by road, and how many people move from one health zone to another</td><td><a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, <a href="https://www.flowminder.org">Flowminder</a>, both compiled by the <a href="https://github.com/INRB-UMIE/Ebola_DRC_2026">INRB</a></td></tr>
 <tr><td>Population</td><td>Number of people in each health zone</td><td><a href="https://www.worldpop.org">WorldPop</a>, compiled by the <a href="https://github.com/INRB-UMIE/Ebola_DRC_2026">INRB</a></td></tr>
@@ -47,20 +46,19 @@ description: Weekly forecasts for the 2026 Ebola outbreak in the Democratic Repu
 </table></div>
 
 <h3 id="nowcasting">Nowcasting in detail</h3>
-<p><strong>1. Learn how quickly cases are reported.</strong> The list of observed reporting delays lets me rebuild what was known at any earlier point in time. I compare each weekly update with the next one, and measure how much the number of cases for a given week still grew. Recent updates count most, because reporting can speed up or slow down. Provinces with few cases borrow from the whole country.</p>
-<p><strong>2. Correct for the hub's own delay.</strong> The hub's case numbers know a little less about the newest weeks than the list of delays suggests. I measure this gap in the hub's earlier releases, separately for Ituri and Nord-Kivu, the two provinces with the most cases. The result is the share of a week's cases that is already known. In the release of December 27, 2026, I estimated:</p>
+<p><strong>1. Learn how quickly the numbers fill up.</strong> The hub publishes new numbers every week and keeps all earlier releases. I compare each release with the next one, and measure how much the number of cases for a given week still grew. Recent releases count most, because reporting can speed up or slow down. Each province is measured separately, but those with few cases borrow from the whole country. The result is the share of a week's cases that is already known. In the release of December 27, 2026, I estimated:</p>
 <div class="table"><table>
 <thead><tr><th>Week in which people fell ill</th><th>Country</th><th>Ituri</th><th>Nord-Kivu</th></tr></thead>
 <tbody>
-<tr><td>Newest week</td><td>26%</td><td>36%</td><td>18%</td></tr>
-<tr><td>One week earlier</td><td>77%</td><td>87%</td><td>67%</td></tr>
-<tr><td>Two weeks earlier</td><td>96%</td><td>100%</td><td>91%</td></tr>
+<tr><td>Newest week</td><td>21%</td><td>32%</td><td>15%</td></tr>
+<tr><td>One week earlier</td><td>69%</td><td>82%</td><td>58%</td></tr>
+<tr><td>Two weeks earlier</td><td>87%</td><td>95%</td><td>78%</td></tr>
 </tbody>
 </table></div>
-<p>If 67 cases are known in Nord-Kivu for a week of which 67% should be known, I expect about 100 in the end.</p>
-<p><strong>3. Smooth the numbers.</strong> Weekly numbers jump around by chance, so I estimate the level behind them, and trust the more complete weeks more. The newest week doesn't influence the level at all, because so few of its cases are known. They only serve as a minimum.</p>
-<p><strong>4. Compare with the daily situation reports.</strong> Sometimes the hub's data arrives later than usual, which can look like a fall in cases. The INSP's reports count cases by the day they were reported, so they show such a gap sooner. I compare the cases reported in the last three weeks with those of the eight weeks before, and calculate which level this suggests. Then I move my estimate halfway toward it. Ituri and Nord-Kivu are compared with their own totals, all other provinces with the country's.</p>
-<p><strong>5. Go from provinces to health zones.</strong> The hub publishes the cases reported so far for each health zone, but reporting delays only for each province. Most zones also have too few cases to learn from. I therefore estimate the missing cases for a whole province, and then assign them to its zones based on where its cases of the last six weeks were.</p>
+<p>Ituri and Nord-Kivu are the two provinces with the most cases. If 58 cases are known in Nord-Kivu for a week of which 58% should be known, I expect about 100 in the end.</p>
+<p><strong>2. Smooth the numbers.</strong> Weekly numbers jump around by chance, so I estimate the level behind them, and trust the more complete weeks more. The newest week doesn't influence the level at all, because so few of its cases are known. They only serve as a minimum.</p>
+<p><strong>3. Compare with the daily situation reports.</strong> Sometimes the hub's data arrives later than usual, which can look like a fall in cases. The INSP's reports count cases by the day they were reported, so they show such a gap sooner. I compare the cases reported in the last three weeks with those of the eight weeks before, and calculate which level this suggests. Then I move my estimate halfway toward it. Ituri and Nord-Kivu are compared with their own totals, all other provinces with the country's.</p>
+<p><strong>4. Go from provinces to health zones.</strong> The hub also publishes numbers for each health zone, but most zones have too few cases to show how quickly their numbers fill up. I therefore estimate the missing cases for a whole province, and then assign them to its zones based on where its cases of the last six weeks were.</p>
 
 <h3 id="forecasting">Forecasting in detail</h3>
 <p>The forecast is made in these steps:</p>
