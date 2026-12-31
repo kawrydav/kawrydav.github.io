@@ -29,8 +29,8 @@ description: Weekly forecasts for the 2026 Ebola outbreak in the Democratic Repu
 
 <h2>My approach</h2>
 <p>My approach is built around one question: how many people are really falling ill <em>right now</em>? The newest case numbers can't answer this directly, because many recent cases haven't been reported yet. I thus estimate how many cases are missing by 1) learning from past reporting delays and 2) analyzing the daily reports of a second source (see <a href="#input-data-corrections">below</a> for more details).</p>
-<p>This estimate is the starting point for everything else. I assume that the coming weeks will stay at about the same level, with a range that gets wider over time. I then divide the cases among the health zones, and estimate how likely the disease is to reach new ones.</p>
-<p>This approach is simpler than the ones I use for my <a href="/respiratory-illness-forecasting/">respiratory illness forecasts</a>, because there is less to learn from: the outbreak is less than a year old, it has affected only a few provinces, and there were few similar outbreaks before it.</p>
+<p>This estimate is the starting point for everything else. My model assumes that the coming weeks will stay at about the same level as what we think the current level truly is, with a range that gets wider over time. This is known as a <em>random walk</em>: each week, the level takes a random step up or down.</p>
+<p>This approach is simpler than the ones I use for my <a href="/respiratory-illness-forecasting/">respiratory illness forecasts</a>, which rely on decision trees and neural networks. I tested both here as well, and also trained them on the earlier outbreaks in West Africa (2014–2015) and in the Kivu region of Congo (2018–2020). They did better on the weeks from July to September, but clearly worse on the most recent ones, where they expected too few cases. For now, there may simply be too little data for them to learn from.</p>
 
 <h3>Primary data</h3>
 <div class="table"><table>
@@ -52,6 +52,7 @@ description: Weekly forecasts for the 2026 Ebola outbreak in the Democratic Repu
 </ul>
 
 <h3>Model</h3>
+<p>The hub publishes the cases reported so far for the country, each province and each health zone, but reporting delays only for each province. Most zones also have too few cases to learn from. I therefore estimate the missing and future cases for a whole province first, and then assign them to its zones.</p>
 <p>The forecast is made in these steps:</p>
 <div class="table"><table>
 <thead><tr><th>Step</th><th>Description</th></tr></thead>
@@ -69,6 +70,7 @@ description: Weekly forecasts for the 2026 Ebola outbreak in the Democratic Repu
 <div class="table"><table>
 <thead><tr><th>Name</th><th>What I tried</th></tr></thead>
 <tbody>
+<tr><td>Trees and neural networks</td><td>Predicting the coming weeks with boosted decision trees (LightGBM), a small neural network, or an average of both with the random walk</td></tr>
 <tr><td>Trends</td><td>Letting a recent rise or fall continue. I also tested this on the outbreaks in West Africa (2014–2015) and in the Kivu region of Congo (2018–2020)</td></tr>
 <tr><td>Weather</td><td>Temperature, rain and humidity</td></tr>
 <tr><td>Travel between affected zones</td><td>Whether connections between zones tell how cases will be divided among them. Travel only helped for zones without cases so far</td></tr>
