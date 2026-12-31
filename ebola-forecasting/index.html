@@ -4,18 +4,19 @@ title: Ebola forecasting
 description: Weekly forecasts for the 2026 Ebola outbreak in the Democratic Republic of the Congo
 ---
 <h1>Ebola forecasting</h1>
-<p>In 2026, an outbreak of Ebola began in the Democratic Republic of the Congo. The <a href="https://github.com/InsightNet-US/BDBV-Modeling-Hub/tree/main/target-data">first recorded case</a> was in March, and on May 17 the World Health Organization declared a <a href="https://www.who.int/news/item/17-05-2026-epidemic-of-ebola-disease-in-the-democratic-republic-of-the-congo-and-uganda-determined-a-public-health-emergency-of-international-concern">public health emergency of international concern</a>. This particular outbreak is caused by the Bundibugyo virus and is by far the largest so far of this type of Ebola. As of December 30, 2026, there have been <a href="https://en.wikipedia.org/wiki/2026_Ebola_epidemic">approximately 14,200 confirmed cases</a> in the country, with a 51% fatality rate.</p>
+<p>In 2026, an outbreak of Ebola began in the Democratic Republic of the Congo. The <a href="https://www.cbsnews.com/news/congo-ebola-outbreak-red-cross-workers/">first known infections</a> probably happened in March, and on May 17 the World Health Organization declared a <a href="https://www.who.int/news/item/17-05-2026-epidemic-of-ebola-disease-in-the-democratic-republic-of-the-congo-and-uganda-determined-a-public-health-emergency-of-international-concern">public health emergency of international concern</a>. This particular outbreak is caused by the Bundibugyo virus and is by far the largest so far of this type of Ebola. As of December 30, 2026, there have been <a href="https://en.wikipedia.org/wiki/2026_Ebola_epidemic">approximately 14,200 confirmed cases</a> in the country, with a 51% fatality rate.</p>
 <p>The <a href="https://github.com/InsightNet-US/BDBV-Modeling-Hub">BDBV Modeling Hub</a> is a joint effort by two US research centers (<a href="https://accidda.org">ACCIDDA</a> and <a href="https://epiengage.org">epiENGAGE</a>), the <a href="https://espkinshasa.net/">Kinshasa School of Public Health</a> and Congo's public health institute, the <a href="https://insp.cd/">INSP</a>, to collect weekly forecasts of confirmed Ebola cases for the current outbreak. I am not sure exactly where the forecasts go or what they are used for. Since the INSP is a partner, they may help to see where cases are likely to rise next, and to plan staff, treatment beds and supplies.</p>
+<p>As of December 31, 2026, 10 teams are <a href="https://github.com/InsightNet-US/BDBV-Modeling-Hub/tree/main/model-output">submitting forecasts</a>, among them teams from Johns Hopkins University, Northeastern University and the London School of Hygiene &amp; Tropical Medicine.</p>
 <p>I plan to take part from the round of January 9, 2027. I haven't submitted anything yet. Here I outline my approach.</p>
 
 <h2>What the hub collects</h2>
-<p><strong>Main target:</strong> the number of confirmed cases per week, counted by the week in which people fell ill. Teams can choose which places to cover: the whole country, its 26 provinces, its 519 health zones, or any combination thereof.</p>
-<p>Cases are often reported days or weeks after people fall ill, so the numbers for recent weeks are incomplete. The hub therefore asks for two things:</p>
+<p><strong>Main target:</strong> the number of confirmed cases per week, counted by the week in which people first fell ill. Teams can choose which places to cover: the whole country, its 26 provinces, its 519 health zones, or any combination thereof.</p>
+<p>Cases are often reported days or weeks after people first fall ill, so the reported case numbers for recent weeks are incomplete and fairly unreliable. The hub therefore asks for two things:</p>
 <ul>
-<li><strong>Nowcasts:</strong> how many cases the past weeks will have once all reports are in.</li>
-<li><strong>Forecasts:</strong> how many cases there will be in the current week and the next three.</li>
+<li><strong>Nowcasts:</strong> the true case count for <em>past</em> weeks, once all reports have come in (so we know what is really happening <em>right now</em>).</li>
+<li><strong>Forecasts:</strong> projected case counts for the current week and the next three.</li>
 </ul>
-<p>Instead of quantiles (like those asked for by the <a href="/respiratory-illness-forecasting/united-states/flu/">CDC's FluSight hub</a>), each team sends 100 sample trajectories for each place. Each one is a possible course of the outbreak from week to week.</p>
+<p>Instead of quantiles (like those asked for by the <a href="/respiratory-illness-forecasting/united-states/flu/">CDC's FluSight hub</a>), each team sends 100 sample trajectories for each place. Each trajectory represents a possible course of the outbreak from week to week.</p>
 <p><strong>Second target:</strong> the effective reproduction number, which is how many people each infected person infects on average. I don't submit it for now.</p>
 
 <h2>How it is scored</h2>
@@ -27,7 +28,7 @@ description: Weekly forecasts for the 2026 Ebola outbreak in the Democratic Repu
 </ul>
 
 <h2>My approach</h2>
-<p>My approach is built around one question: how many people are falling ill right now? The newest numbers can't answer it directly, because many recent cases haven't been reported yet. I estimate how many are missing from past reporting delays, and check the result against a second source, the daily reports of the INSP.</p>
+<p>My approach is built around one question: how many people are really falling ill <em>right now</em>? The newest case numbers can't answer this directly, because many recent cases haven't been reported yet. I thus estimate how many cases are missing by 1) learning from past reporting delays and 2) analyzing the daily reports of a second source (see <a href="#input-data-corrections">below</a> for more details).</p>
 <p>This estimate is the starting point for everything else. I assume that the coming weeks will stay at about the same level, with a range that gets wider over time. I then divide the cases among the health zones, and estimate how likely the disease is to reach new ones.</p>
 <p>This approach is simpler than the ones I use for my <a href="/respiratory-illness-forecasting/">respiratory illness forecasts</a>, because there is less to learn from: the outbreak is less than a year old, it has affected only a few provinces, and there were few similar outbreaks before it.</p>
 
@@ -43,7 +44,7 @@ description: Weekly forecasts for the 2026 Ebola outbreak in the Democratic Repu
 </tbody>
 </table></div>
 
-<h3>Input Data Corrections</h3>
+<h3 id="input-data-corrections">Input Data Corrections</h3>
 <p>I correct the case numbers of the most recent weeks in two steps:</p>
 <ul>
 <li><strong>Missing cases:</strong> past delays show what share of a week's cases is usually known after one week, two weeks and so on. I use these shares to estimate how many cases are still missing.</li>
