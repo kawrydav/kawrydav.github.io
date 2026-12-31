@@ -93,16 +93,43 @@ description: Weekly forecasts for the 2026 Ebola outbreak in the Democratic Repu
 <li><strong>Uncertainty.</strong> These shares are themselves uncertain, especially in provinces with few cases. In each of the 1,000 simulations from step 2, I therefore draw slightly different shares, from a <a href="https://en.wikipedia.org/wiki/Dirichlet_distribution">Dirichlet distribution</a> around the observed ones.</li>
 </ul>
 <h3 id="forecasting">Forecasting in detail</h3>
-<p>The forecast is made in these steps:</p>
+<p>The hub asks for forecasts of the current week and the three weeks after it. To make them, I continue the 1,000 simulations from the nowcasting part into the future. How I do this depends on how many cases a location has had so far. For the release of December 27, 2026, the locations were divided as follows:</p>
 <div class="table"><table>
-<thead><tr><th>Step</th><th>Description</th></tr></thead>
+<thead><tr><th>Location</th><th>Number</th><th>Forecast</th></tr></thead>
 <tbody>
-<tr><td>Country and provinces</td><td>A random walk starts from the nowcasted level. Each week, it is equally likely to go up or down, so the middle of the forecast stays flat and the range gets wider. The size of the steps comes from how much the level usually changed from week to week</td></tr>
-<tr><td>Zones with recent cases</td><td>They get a share of their province's future cases, in the same way as for the missing ones</td></tr>
-<tr><td>Zones without cases so far</td><td>They get a probability of a first case, which depends on their population and on how well they are connected to affected zones. It is higher if the daily reports already name the zone as affected</td></tr>
-<tr><td>Zones without cases for 10 weeks or more</td><td>They get a probability that cases return, which depends on how long they have been without cases and on cases nearby</td></tr>
+<tr><td>Country, and provinces with recent cases</td><td>1 + 5</td><td>Random walk (step 1)</td></tr>
+<tr><td>Health zones with recent cases</td><td>55</td><td>Share of their province's cases (step 2)</td></tr>
+<tr><td>Health zones without any cases so far</td><td>108</td><td>Probability of a first case (step 3)</td></tr>
+<tr><td>Health zones without cases for ten weeks or more</td><td>14</td><td>Probability that cases return (step 4)</td></tr>
 </tbody>
 </table></div>
+<p>I only include health zones in provinces that have already been affected.</p>
+
+<p><strong>1. Country and provinces.</strong> The nowcast gives an estimated level of cases for the newest completed week. The simplest forecast would be to assume that this level stays exactly the same. That is a reasonable best guess, but it says nothing about how wrong it could be. I therefore let the level change randomly from week to week, by about as much as it usually did in the past.</p>
+<ul>
+<li><strong>Random walk without drift.</strong> This is the second equation of the local level model from nowcasting step 2, simply continued into the future:
+<br><em>x</em><sub><em>T</em>+<em>h</em></sub> = <em>x</em><sub><em>T</em>+<em>h</em>&minus;1</sub> + <em>&eta;</em>, with <em>&eta;</em> ~ N(0, <em>&sigma;</em><sup>2</sup>)
+<br>where <em>x<sub>T</sub></em> is the logarithm of the level in the newest completed week <em>T</em>, <em>h</em> is the number of weeks ahead, from 1 to 4, and <em>&sigma;</em> is the usual weekly change. "Without drift" means that a rise is as likely as a fall. The middle of the forecast therefore stays flat, while its range gets wider with every week. For example, at a level of 500 and a usual weekly change of 8%, 80% of the simulated levels are between about 450 and 555 after one week, and between about 405 and 615 after four weeks. I explain <a href="#why-random-walks">below</a> why I don't let recent rises or falls continue.</li>
+<li><strong>From levels to case counts.</strong> Even if the level were known exactly, the number of cases in a given week would still vary by chance. Each simulation therefore draws its case counts from a <a href="https://en.wikipedia.org/wiki/Negative_binomial_distribution">negative binomial distribution</a> around its level. This is a common choice for case counts, because they usually vary more than pure chance would suggest.</li>
+</ul>
+
+<p><strong>2. Health zones with recent cases.</strong> Most zones have too few cases for a random walk of their own. As in nowcasting step 4, I therefore distribute the future cases of a province among its zones, based on where its cases of the last six weeks were. Each simulation uses the same shares for the missing and the future cases. For example, if a simulation expects 400 cases in Nord-Kivu next week, and a zone's share is 20%, it gets about 80 of them.</p>
+
+<p><strong>3. Health zones without cases so far.</strong> These zones have no level that could be continued. The question is rather whether they will have a first case at all. For each zone, I therefore estimate the probability of a first case in a given week.</p>
+<ul>
+<li><strong>Poisson regression.</strong> I look back at every week of the outbreak, and at which zones had their first case in it. From this, a <a href="https://en.wikipedia.org/wiki/Poisson_regression">Poisson regression</a> learns how the risk depends on three properties of a zone:
+<br><em>&lambda;</em> = exp(<em>&beta;</em><sub>0</sub> + <em>&beta;</em><sub>1</sub><em>R</em> + <em>&beta;</em><sub>2</sub><em>M</em> + <em>&beta;</em><sub>3</sub><em>P</em>)
+<br><em>p</em> = 1 &minus; exp(&minus;<em>&lambda;</em>)
+<br>where <em>p</em> is the probability of a first case in a given week. <em>R</em> stands for the current cases in all other zones, weighted by travel time by road: a zone three hours away counts about a third as much as one next door. <em>M</em> stands for the same cases, weighted by how many people move from there to this zone. <em>P</em> is the zone's population. All three are on a log scale, and the coefficients <em>&beta;</em> are learned from the data.</li>
+<li><strong>Adjustments.</strong> New zones have been affected more often in some phases of the outbreak than in others. I therefore learn <em>where</em> first cases occur from the whole outbreak, but <em>how often</em> they occur mostly from the last few weeks. I also correct for each province, because some had far fewer first cases than their travel connections would suggest.</li>
+<li><strong>Zones named in the daily reports.</strong> Sometimes, the INSP's reports already name a zone as affected before it has any cases in the hub's data. I assume that such a zone is really affected with a probability of 80% when it is first named, and lower this the longer the hub doesn't show any cases there. The 80% is my own choice, but it seems plausible: in my tests on releases from October and November 2026, five of six such zones later appeared in the hub's data.</li>
+<li><strong>Number of cases.</strong> If a simulation produces a first case, the zone then follows the first weeks of another zone, drawn at random from those affected earlier.</li>
+</ul>
+<p>For the release of December 27, 2026, the resulting probabilities of a first case within the forecast period ranged from less than 0.1% to about 10%, not counting the zones named in the reports. In my tests, these probabilities ranked the zones well, but the higher ones tended to be too high.</p>
+
+<p><strong>4. Health zones without cases for ten weeks or more.</strong> Here, the question is whether cases will return. I use the same kind of regression as in step 3, but with two other properties: how long the zone has been without cases, and the current cases in other zones, weighted by travel time by road. It learns from all zones that had no cases for at least four weeks, and from whether cases returned afterwards. For provinces that only have such zones left, I add up the simulations of their zones.</p>
+
+<p><strong>5. Selecting 100 simulations.</strong> The hub accepts 100 simulations for each location. I sort mine by their total number of cases, and pick 100 at regular intervals, from the lowest to the highest. This way, they cover the same range as the full set.</p>
 
 <h3 id="why-random-walks">Why random walks</h3>
 <p>I compared random walks with two alternatives:</p>
