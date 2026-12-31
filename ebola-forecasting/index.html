@@ -95,17 +95,17 @@ description: Weekly forecasts for the 2026 Ebola outbreak in the Democratic Repu
 <h3 id="forecasting">Forecasting in detail</h3>
 <p>The hub asks for forecasts of the current week and the three weeks after it. To make them, I continue the 1,000 simulations from the nowcasting part into the future. How I do this depends on how many cases a location has had so far. For the release of December 27, 2026, the locations were divided as follows:</p>
 <div class="table"><table>
-<thead><tr><th>Location</th><th>Number</th><th>Forecast</th></tr></thead>
+<thead><tr><th>Location</th><th>Number</th><th>Forecast method</th></tr></thead>
 <tbody>
-<tr><td>Country, and provinces with recent cases</td><td>1 + 5</td><td>Random walk (step 1)</td></tr>
-<tr><td>Health zones with recent cases</td><td>55</td><td>Share of their province's cases (step 2)</td></tr>
-<tr><td>Health zones without any cases so far</td><td>108</td><td>Probability of a first case (step 3)</td></tr>
-<tr><td>Health zones without cases for ten weeks or more</td><td>14</td><td>Probability that cases return (step 4)</td></tr>
+<tr><td>Country, and provinces with recent cases</td><td>1 + 5</td><td>Random walk</td></tr>
+<tr><td>Health zones with recent cases</td><td>55</td><td>Share of their province's forecast</td></tr>
+<tr><td>Health zones without any cases so far</td><td>108</td><td>Probability of a first case</td></tr>
+<tr><td>Health zones without cases for ten weeks or more</td><td>14</td><td>Probability that cases return</td></tr>
 </tbody>
 </table></div>
-<p>I only include health zones in provinces that have already been affected.</p>
+<p>I only include health zones in provinces that have already been affected. The methods don't depend on each other, with one exception: the forecast for health zones with recent cases builds on that for their province.</p>
 
-<p><strong>1. Country and provinces.</strong> The nowcast gives an estimated level of cases for the newest completed week. The simplest forecast would be to assume that this level stays exactly the same. That is a reasonable best guess, but it says nothing about how wrong it could be. I therefore let the level change randomly from week to week, by about as much as it usually did in the past.</p>
+<p><strong>Country, and provinces with recent cases.</strong> The nowcast gives an estimated level of cases for the newest completed week. The simplest forecast would be to assume that this level stays exactly the same. That is a reasonable best guess, but it says nothing about how wrong it could be. I therefore let the level change randomly from week to week, by about as much as it usually did in the past.</p>
 <ul>
 <li><strong>Random walk without drift.</strong> This is the second equation of the local level model from nowcasting step 2, simply continued into the future:
 <br><em>x</em><sub><em>T</em>+<em>h</em></sub> = <em>x</em><sub><em>T</em>+<em>h</em>&minus;1</sub> + <em>&eta;</em>, with <em>&eta;</em> ~ N(0, <em>&sigma;</em><sup>2</sup>)
@@ -113,9 +113,9 @@ description: Weekly forecasts for the 2026 Ebola outbreak in the Democratic Repu
 <li><strong>From levels to case counts.</strong> Even if the level were known exactly, the number of cases in a given week would still vary by chance. Each simulation therefore draws its case counts from a <a href="https://en.wikipedia.org/wiki/Negative_binomial_distribution">negative binomial distribution</a> around its level. This is a common choice for case counts, because they usually vary more than pure chance would suggest.</li>
 </ul>
 
-<p><strong>2. Health zones with recent cases.</strong> Most zones have too few cases for a random walk of their own. As in nowcasting step 4, I therefore distribute the future cases of a province among its zones, based on where its cases of the last six weeks were. Each simulation uses the same shares for the missing and the future cases. For example, if a simulation expects 400 cases in Nord-Kivu next week, and a zone's share is 20%, it gets about 80 of them.</p>
+<p><strong>Health zones with recent cases.</strong> Most zones have too few cases for a random walk of their own. As in nowcasting step 4, I therefore distribute the future cases of a province among its zones, based on where its cases of the last six weeks were. Each simulation uses the same shares for the missing and the future cases. For example, if a simulation expects 400 cases in Nord-Kivu next week, and a zone's share is 20%, it gets about 80 of them.</p>
 
-<p><strong>3. Health zones without cases so far.</strong> These zones have no level that could be continued. The question is rather whether they will have a first case at all. For each zone, I therefore estimate the probability of a first case in a given week.</p>
+<p><strong>Health zones without any cases so far.</strong> These zones have no level that could be continued. The question is rather whether they will have a first case at all. For each zone, I therefore estimate the probability of a first case in a given week.</p>
 <ul>
 <li><strong>Poisson regression.</strong> I look back at every week of the outbreak, and at which zones had their first case in it. From this, a <a href="https://en.wikipedia.org/wiki/Poisson_regression">Poisson regression</a> learns how the risk depends on three properties of a zone:
 <br><em>&lambda;</em> = exp(<em>&beta;</em><sub>0</sub> + <em>&beta;</em><sub>1</sub><em>R</em> + <em>&beta;</em><sub>2</sub><em>M</em> + <em>&beta;</em><sub>3</sub><em>P</em>)
@@ -127,9 +127,9 @@ description: Weekly forecasts for the 2026 Ebola outbreak in the Democratic Repu
 </ul>
 <p>For the release of December 27, 2026, the resulting probabilities of a first case within the forecast period ranged from less than 0.1% to about 10%, not counting the zones named in the reports. In my tests, these probabilities ranked the zones well, but the higher ones tended to be too high.</p>
 
-<p><strong>4. Health zones without cases for ten weeks or more.</strong> Here, the question is whether cases will return. I use the same kind of regression as in step 3, but with two other properties: how long the zone has been without cases, and the current cases in other zones, weighted by travel time by road. It learns from all zones that had no cases for at least four weeks, and from whether cases returned afterwards. For provinces that only have such zones left, I add up the simulations of their zones.</p>
+<p><strong>Health zones without cases for ten weeks or more.</strong> Here, the question is whether cases will return. I use the same kind of regression as for zones without any cases so far, but with two other properties: how long the zone has been without cases, and the current cases in other zones, weighted by travel time by road. It learns from all zones that had no cases for at least four weeks, and from whether cases returned afterwards. For provinces that only have such zones left, I add up the simulations of their zones.</p>
 
-<p><strong>5. Selecting 100 simulations.</strong> The hub accepts 100 simulations for each location. I sort mine by their total number of cases, and pick 100 at regular intervals, from the lowest to the highest. This way, they cover the same range as the full set.</p>
+<p><strong>Selecting 100 simulations.</strong> The hub accepts 100 simulations for each location. Once all forecasts are made, I sort the simulations of each location by their total number of cases, and pick 100 at regular intervals, from the lowest to the highest. This way, they cover the same range as the full set.</p>
 
 <h3 id="why-random-walks">Why random walks</h3>
 <p>I compared random walks with two alternatives:</p>
