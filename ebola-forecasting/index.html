@@ -46,19 +46,30 @@ description: Weekly forecasts for the 2026 Ebola outbreak in the Democratic Repu
 </table></div>
 
 <h3 id="nowcasting">Nowcasting in detail</h3>
-<p><strong>1. Learn how quickly the numbers fill up.</strong> The hub publishes new numbers every week and keeps all earlier releases. I compare each release with the next one, and measure how much the number of cases for a given week still grew. Recent releases count most, because reporting can speed up or slow down. Each province is measured separately, but those with few cases borrow from the whole country. The result is the share of a week's cases that is already known. In the release of December 27, 2026, I estimated:</p>
+<p><strong>1. Correction for reporting delays.</strong> Case counts by week of symptom onset are right-truncated: recent weeks are incomplete, because some cases have not been reported yet. I estimate the final counts with the <a href="https://en.wikipedia.org/wiki/Chain-ladder_method">chain-ladder method</a>, an actuarial technique for projecting claims that have been incurred but not yet reported.</p>
+<ul>
+<li><strong>Data.</strong> The hub's files contain the current case counts for each location and onset week, together with all previous weekly releases. These successive snapshots show how each count developed over time.</li>
+<li><strong>Exponentially weighted development factors.</strong> The standard chain-ladder method weights all past releases equally (the "volume-weighted average"). It thereby assumes that counts of the same age always grow at the same rate, no matter when. In this outbreak, however, the count growth rate has varied considerably over time: initial counts have grown by anywhere from 2.3x to 4.2x within a week, depending on when they were first released. In my own tests covering June through early October, favoring more recent growth factors tended to give more accurate estimates than weighting all growth factors equally. (On the most recent releases, the comparison was mixed.) I therefore use <em>exponentially decaying weights</em>, halving the weight of a given prior growth rate with each step back in time, and capping the prior weeks at eight. This gives a development factor of
+<br><em>f</em>(<em>a</em>) = &sum;<sub><em>i</em></sub> 2<sup>&minus;<em>i</em></sup> <em>C<sub>i</sub></em>(<em>a</em>) / &sum;<sub><em>i</em></sub> 2<sup>&minus;<em>i</em></sup> <em>C<sub>i</sub></em>(<em>a</em> &minus; 1)
+<br>where <em>a</em> is the age of an onset week, from 1 to 10 weeks (the newest completed week has age 0), and <em>i</em> is the number of steps back in time (0 for the most recent pair of consecutive releases, up to 7). <em>C<sub>i</sub></em>(<em>a</em>) is the count in the later release of pair <em>i</em> for the week that had reached age <em>a</em>, and <em>C<sub>i</sub></em>(<em>a</em> &minus; 1) is the count for the same week in the earlier release.</li>
+<li><strong>Completeness.</strong> The estimated proportion of cases already reported for a week of age <em>a</em> is the inverse of the product of all remaining factors:
+<br><em>p</em>(<em>a</em>) = 1 / [<em>f</em>(<em>a</em> + 1) &times; &hellip; &times; <em>f</em>(10)]
+<br>Dividing the current count by <em>p</em>(<em>a</em>) gives an initial estimate of the final count.</li>
+<li><strong>Shrinkage.</strong> Factors for provinces with few cases are unstable. I therefore shrink them toward the national factors, by adding 40 pseudo-cases that develop at the national rate.</li>
+</ul>
+<p>For the release of December 27, 2026, the estimated completeness was:</p>
 <div class="table"><table>
-<thead><tr><th>Week in which people fell ill</th><th>Country</th><th>Ituri</th><th>Nord-Kivu</th></tr></thead>
+<thead><tr><th>Onset week</th><th>Country</th><th>Ituri</th><th>Nord-Kivu</th></tr></thead>
 <tbody>
 <tr><td>Newest week</td><td>21%</td><td>32%</td><td>15%</td></tr>
 <tr><td>One week earlier</td><td>69%</td><td>82%</td><td>58%</td></tr>
 <tr><td>Two weeks earlier</td><td>87%</td><td>95%</td><td>78%</td></tr>
 </tbody>
 </table></div>
-<p>Ituri and Nord-Kivu are the two provinces with the most cases. If 58 cases are known in Nord-Kivu for a week of which 58% should be known, I expect about 100 in the end.</p>
+<p>Ituri and Nord-Kivu are the two provinces with the most cases. For example, a count of 58 cases in Nord-Kivu at an estimated completeness of 58% corresponds to an expected final count of about 100.</p>
 <p><strong>2. Smooth the numbers.</strong> Weekly numbers jump around by chance, so I estimate the level behind them, and trust the more complete weeks more. The newest week doesn't influence the level at all, because so few of its cases are known. They only serve as a minimum.</p>
 <p><strong>3. Compare with the daily situation reports.</strong> Sometimes the hub's data arrives later than usual, which can look like a fall in cases. The INSP's reports count cases by the day they were reported, so they show such a gap sooner. I compare the cases reported in the last three weeks with those of the eight weeks before, and calculate which level this suggests. Then I move my estimate halfway toward it. Ituri and Nord-Kivu are compared with their own totals, all other provinces with the country's.</p>
-<p><strong>4. Go from provinces to health zones.</strong> The hub also publishes numbers for each health zone, but most zones have too few cases to show how quickly their numbers fill up. I therefore estimate the missing cases for a whole province, and then assign them to its zones based on where its cases of the last six weeks were.</p>
+<p><strong>4. Go from provinces to health zones.</strong> The hub also publishes numbers for each health zone, but most zones have too few cases to show how quickly their case counts grow. I therefore estimate the missing cases for a whole province, and then assign them to its zones based on where its cases of the last six weeks were.</p>
 
 <h3 id="forecasting">Forecasting in detail</h3>
 <p>The forecast is made in these steps:</p>
