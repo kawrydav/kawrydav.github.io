@@ -1,0 +1,80 @@
+---
+layout: default
+title: Ebola forecasting
+description: Weekly forecasts for the 2026 Ebola outbreak in the Democratic Republic of the Congo
+---
+<h1>Ebola forecasting</h1>
+<p>In 2026, an outbreak of Ebola began in the Democratic Republic of the Congo. It is caused by the Bundibugyo virus, one of the viruses behind the disease. The <a href="https://github.com/InsightNet-US/BDBV-Modeling-Hub">BDBV Modeling Hub</a> collects weekly forecasts of its confirmed cases from different teams. BDBV stands for Bundibugyo virus. The hub is run by US research centers together with the University of Kinshasa and Congo's public health institute, the INSP.</p>
+<p>I plan to take part from the round of January 9, 2027. I haven't submitted anything yet.</p>
+
+<h2>What it wants</h2>
+<p><strong>Main target:</strong> the number of confirmed cases per week, counted by the week in which people fell ill. Teams can choose which places to cover: the whole country, its 26 provinces and its 519 health zones.</p>
+<p>Cases are often reported days or weeks after people fall ill, so the numbers for recent weeks are incomplete. The hub therefore asks for two things:</p>
+<ul>
+<li><strong>Nowcasts:</strong> how many cases the past weeks will have once all reports are in.</li>
+<li><strong>Forecasts:</strong> how many cases there will be in the current week and the next three.</li>
+</ul>
+<p>Instead of quantiles, each team sends 100 sample trajectories for each place. Each one is a possible course of the outbreak from week to week.</p>
+<p><strong>Second target:</strong> the effective reproduction number, which is how many people each infected person infects on average. I don't submit it for now.</p>
+
+<h2>How it is scored</h2>
+<p>The hub's documentation doesn't say how forecasts are scored or ranked. For my own tests, I use:</p>
+<ul>
+<li>The weighted interval score (WIS), as in the <a href="/respiratory-illness-forecasting/united-states/flu/">CDC's flu hub</a>. It is better when the forecast is close to what happened and its range is narrow.</li>
+<li>For health zones with few or no cases, how well I predicted the probability of at least one case.</li>
+<li>A comparison with the hub's own simple baseline, separately for the country, the provinces and the health zones.</li>
+</ul>
+
+<h2>My approach</h2>
+<p>There is much less data than for flu: one outbreak, a few affected provinces and less than a year of numbers. My model is therefore simpler, without machine learning models such as trees or neural networks. Most of the work goes into estimating how many people have fallen ill recently.</p>
+
+<h3>Primary data</h3>
+<div class="table"><table>
+<thead><tr><th>Name</th><th>Description</th><th>Source</th></tr></thead>
+<tbody>
+<tr><td>Confirmed cases</td><td>Weekly number of confirmed cases by the week people fell ill, for the country, provinces and health zones</td><td><a href="https://github.com/InsightNet-US/BDBV-Modeling-Hub/tree/main/target-data">BDBV Modeling Hub</a></td></tr>
+<tr><td>Reporting delays</td><td>Time between falling ill and being reported, for each case, by province</td><td><a href="https://github.com/InsightNet-US/BDBV-Modeling-Hub/tree/main/auxiliary-data">BDBV Modeling Hub</a></td></tr>
+<tr><td>Daily situation reports</td><td>Total of confirmed cases by the day they were reported, and names of newly affected health zones</td><td><a href="https://insp.cd/">INSP</a></td></tr>
+<tr><td>Travel</td><td>Travel times by road, and how many people move from one health zone to another</td><td><a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, <a href="https://www.flowminder.org">Flowminder</a>, both compiled by the <a href="https://github.com/INRB-UMIE/Ebola_DRC_2026">INRB</a></td></tr>
+<tr><td>Population</td><td>Number of people in each health zone</td><td><a href="https://www.worldpop.org">WorldPop</a>, compiled by the <a href="https://github.com/INRB-UMIE/Ebola_DRC_2026">INRB</a></td></tr>
+</tbody>
+</table></div>
+
+<h3>Input Data Corrections</h3>
+<p>I correct the case numbers of the most recent weeks in two steps:</p>
+<ul>
+<li><strong>Missing cases:</strong> past delays show what share of a week's cases is usually known after one week, two weeks and so on. I use these shares to estimate how many cases are still missing.</li>
+<li><strong>Comparison with the daily reports:</strong> sometimes the hub's data arrives later than usual, which can look like a fall in cases. If the daily reports suggest a higher or lower level than my own estimate, I move halfway toward them.</li>
+</ul>
+
+<h3>Model</h3>
+<p>The forecast is made in these steps:</p>
+<div class="table"><table>
+<thead><tr><th>Step</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td>Current level</td><td>I smooth the corrected numbers to estimate how many people currently fall ill per week. The newest week only counts as a minimum, because most of its cases are still missing</td></tr>
+<tr><td>Coming weeks</td><td>The level stays about the same, and the range gets wider with each week</td></tr>
+<tr><td>Zones with recent cases</td><td>They share their province's missing and future cases, based on how many cases they had recently</td></tr>
+<tr><td>Zones without cases so far</td><td>They get a probability of a first case, which depends on their population and on how well they are connected to affected zones. It is higher if the daily reports already name the zone as affected</td></tr>
+<tr><td>Zones without cases for 10 weeks or more</td><td>They get a probability that cases return, which depends on how long they have been without cases and on cases nearby</td></tr>
+</tbody>
+</table></div>
+
+<h3>What I tried without success</h3>
+<p>I also tested the ideas below on past weeks. None of them reliably made my forecasts better, so I left them out.</p>
+<div class="table"><table>
+<thead><tr><th>Name</th><th>What I tried</th></tr></thead>
+<tbody>
+<tr><td>Trends</td><td>Letting a recent rise or fall continue. I also tested this on the outbreaks in West Africa (2014–2015) and in the Kivu region of Congo (2018–2020)</td></tr>
+<tr><td>Weather</td><td>Temperature, rain and humidity</td></tr>
+<tr><td>Travel between affected zones</td><td>Whether connections between zones tell how cases will be divided among them. Travel only helped for zones without cases so far</td></tr>
+<tr><td>Local differences</td><td>A separate learned effect for each province and health zone</td></tr>
+<tr><td>Other clues in the daily reports</td><td>Deaths outside treatment centers, safe burials, and how many contacts of patients are being followed</td></tr>
+</tbody>
+</table></div>
+
+<p>The code is <a href="https://github.com/kawrydav/ebola-locale-models">on GitHub</a>.</p>
+
+<h3>Data credits</h3>
+<p>Surveillance data: Institut National de Santé Publique (INSP) and the Incident Management Support Team (IMST), Democratic Republic of the Congo. Processed by the Atlantic Coast Center for Infectious Disease Dynamics and Analytics (ACCIDDA) and the Kinshasa School of Public Health, University of Kinshasa, and distributed through the BDBV Modeling Hub (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).</p>
+<p>This is an independent project, not official public health advice.</p>
