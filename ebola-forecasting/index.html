@@ -117,10 +117,16 @@ description: Weekly forecasts for the 2026 Ebola outbreak in the Democratic Repu
 
 <p><strong>Health zones without any cases so far.</strong> These zones have no level that could be continued. The question is rather whether they will have a first case at all. For each zone, I therefore estimate the probability of a first case in a given week.</p>
 <ul>
-<li><strong>Poisson regression.</strong> I look back at every week of the outbreak, and at which zones had their first case in it. From this, a <a href="https://en.wikipedia.org/wiki/Poisson_regression">Poisson regression</a> learns how the risk depends on three properties of a zone:
+<li><strong>Poisson regression.</strong> I look back at every week of the outbreak, and at which zones had their first case in it. From this, a <a href="https://en.wikipedia.org/wiki/Poisson_regression">Poisson regression</a> learns how the risk depends on three properties of a zone, each on a log scale:
+<ul>
+<li><em>R</em> (roads): current cases in all other zones, weighted by travel time by road</li>
+<li><em>M</em> (movement): current cases in all other zones, weighted by how many people move from there to this zone</li>
+<li><em>P</em> (population): number of people living in the zone</li>
+</ul>
+The exact formula is:
 <br><em>&lambda;</em> = exp(<em>&beta;</em><sub>0</sub> + <em>&beta;</em><sub>1</sub><em>R</em> + <em>&beta;</em><sub>2</sub><em>M</em> + <em>&beta;</em><sub>3</sub><em>P</em>)
-<br><em>p</em> = 1 &minus; exp(&minus;<em>&lambda;</em>)
-<br>where <em>p</em> is the probability of a first case in a given week. <em>R</em> stands for the current cases in all other zones, weighted by travel time by road: a zone three hours away counts about a third as much as one next door. <em>M</em> stands for the same cases, weighted by how many people move from there to this zone. <em>P</em> is the zone's population. All three are on a log scale, and the coefficients <em>&beta;</em> are learned from the data.</li>
+<br>where the <em>&beta;</em>s are learned from the data, and <em>&lambda;</em> is the expected rate of first cases. The probability of a first case in a given week is then
+<br><em>p</em> = 1 &minus; exp(&minus;<em>&lambda;</em>)</li>
 <li><strong>Adjustments.</strong> New zones have been affected more often in some phases of the outbreak than in others. I therefore learn <em>where</em> first cases occur from the whole outbreak, but <em>how often</em> they occur mostly from the last few weeks. I also correct for each province, because some had far fewer first cases than their travel connections would suggest.</li>
 <li><strong>Zones named in the daily reports.</strong> Sometimes, the INSP's reports already name a zone as affected before it has any cases in the hub's data. I assume that such a zone is really affected with a probability of 80% when it is first named, and lower this the longer the hub doesn't show any cases there. The 80% is my own choice, but it seems plausible: in my tests on releases from October and November 2026, five of six such zones later appeared in the hub's data.</li>
 <li><strong>Number of cases.</strong> If a simulation produces a first case, the zone then follows the first weeks of another zone, drawn at random from those affected earlier.</li>
