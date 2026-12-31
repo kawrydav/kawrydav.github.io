@@ -32,14 +32,14 @@ description: Weekly forecasts for the 2026 Ebola outbreak in the Democratic Repu
 <p>I estimate missing cases by 1) applying adjustments learned from past reporting delays and 2) further adjusting the numbers based on a second report, the daily Ebola situation report of the INSP (see <a href="#input-data-corrections">below</a> for more details).</p>
 
 <h3>Forecasting</h3>
-<p>My model uses <em>random walks</em> to predict future values based on these estimated current values. I use random walks because recent rises and falls seem to be a poor guide to what comes next: they rarely lasted in earlier Ebola outbreaks, and with incomplete numbers, some of them aren't even real. A random walk also needs very little data to learn from. I outline this in more detail <a href="#why-random-walks">below</a>.</p>
+<p>My model uses <em>random walks</em> to predict future values based on the nowcasted current values. I use random walks because recent rises and falls seem to be a poor guide to what comes next: they rarely lasted in earlier Ebola outbreaks, and with incomplete numbers, some of them aren't even real. A random walk also needs very little data to learn from. I outline this in more detail <a href="#why-random-walks">below</a>.</p>
 
 <h3>Primary input data</h3>
 <div class="table"><table>
 <thead><tr><th>Name</th><th>Description</th><th>Source</th></tr></thead>
 <tbody>
 <tr><td>Confirmed cases</td><td>Weekly number of confirmed cases by the week people fell ill, for the country, provinces and health zones</td><td><a href="https://github.com/InsightNet-US/BDBV-Modeling-Hub/tree/main/target-data">BDBV Modeling Hub</a></td></tr>
-<tr><td>Reporting delays</td><td>Time between falling ill and being reported, for each case, by province</td><td><a href="https://github.com/InsightNet-US/BDBV-Modeling-Hub/tree/main/auxiliary-data">BDBV Modeling Hub</a></td></tr>
+<tr><td>Observed reporting delays</td><td>A ready-made list published by the hub, with one line per case: the province, the week in which the person fell ill, and the number of days until the case was reported. Cases without a known first day of illness are missing</td><td><a href="https://github.com/InsightNet-US/BDBV-Modeling-Hub/tree/main/auxiliary-data">BDBV Modeling Hub</a></td></tr>
 <tr><td>Daily situation reports</td><td>Total of confirmed cases by the day they were reported, and names of newly affected health zones</td><td><a href="https://insp.cd/">INSP</a></td></tr>
 <tr><td>Travel</td><td>Travel times by road, and how many people move from one health zone to another</td><td><a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, <a href="https://www.flowminder.org">Flowminder</a>, both compiled by the <a href="https://github.com/INRB-UMIE/Ebola_DRC_2026">INRB</a></td></tr>
 <tr><td>Population</td><td>Number of people in each health zone</td><td><a href="https://www.worldpop.org">WorldPop</a>, compiled by the <a href="https://github.com/INRB-UMIE/Ebola_DRC_2026">INRB</a></td></tr>
