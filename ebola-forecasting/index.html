@@ -29,9 +29,9 @@ description: Weekly forecasts for the 2026 Ebola outbreak in the Democratic Repu
 
 <h2>My approach</h2>
 <p>My approach is built around one question: how many people are really falling ill <em>right now</em>? The newest case numbers can't answer this directly, because many recent cases haven't been reported yet. I thus estimate how many cases are missing by 1) learning from past reporting delays and 2) analyzing the daily reports of a second source (see <a href="#input-data-corrections">below</a> for more details).</p>
-<p>My model uses <em>random walks</em> to predict future values based on these estimated current values. I use random walks because recent rises and falls are a poor guide to what comes next: they rarely lasted in earlier Ebola outbreaks, and with incomplete numbers, some of them aren't even real. A random walk also needs very little data to learn from. This is discussed in more depth <a href="#why-random-walks">below</a>.</p>
+<p>My model uses <em>random walks</em> to predict future values based on these estimated current values. I use random walks because recent rises and falls seem to be a poor guide to what comes next: they rarely lasted in earlier Ebola outbreaks, and with incomplete numbers, some of them aren't even real. A random walk also needs very little data to learn from. I outline this in more detail <a href="#why-random-walks">below</a>.</p>
 
-<h3>Primary data</h3>
+<h3>Primary input data</h3>
 <div class="table"><table>
 <thead><tr><th>Name</th><th>Description</th><th>Source</th></tr></thead>
 <tbody>
