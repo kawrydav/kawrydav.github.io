@@ -29,7 +29,7 @@ description: Weekly forecasts for the 2026 Ebola outbreak in the Democratic Repu
 
 <h2>My approach</h2>
 <h3>Nowcasting</h3>
-<p>I estimate missing cases by 1) learning adjustment functions from past reporting delays and 2) adjusting the result based on daily reports of a second source (see <a href="#input-data-corrections">below</a> for more details).</p>
+<p>I estimate missing cases by 1) applying adjustments learned from past reporting delays and 2) further adjusting the numbers based on a second report, the daily Ebola situation report of the INSP (see <a href="#input-data-corrections">below</a> for more details).</p>
 
 <h3>Forecasting</h3>
 <p>My model uses <em>random walks</em> to predict future values based on these estimated current values. I use random walks because recent rises and falls seem to be a poor guide to what comes next: they rarely lasted in earlier Ebola outbreaks, and with incomplete numbers, some of them aren't even real. A random walk also needs very little data to learn from. I outline this in more detail <a href="#why-random-walks">below</a>.</p>
