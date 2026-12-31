@@ -4,12 +4,14 @@
 body { margin: 0 auto; max-width: 42rem; padding: 0 1.25rem 4rem; background: var(--paper); color: var(--ink); font: 1.125rem/1.65 Charter, "Bitstream Charter", Cambria, Georgia, serif; }
 header { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; align-items: baseline; justify-content: space-between; padding: 1.5rem 0 1rem; border-bottom: 1px solid var(--line); margin-bottom: 2.5rem; }
 header, time, .date, .back { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 1rem; }
-header a { color: var(--ink); text-decoration: none; padding: .35rem 0; display: inline-block; }
-header a:hover, header a[aria-current] { color: var(--link); text-decoration: underline; text-underline-offset: .3em; }
-.name { font-weight: 650; }
+header a, nav span { padding: .35rem 0; display: inline-block; }
+nav a { text-underline-offset: .3em; }
+nav span { color: var(--soft); }
+header .name { color: var(--ink); text-decoration: none; font-weight: 650; }
+header .name:hover { text-decoration: underline; text-underline-offset: .3em; }
 nav { display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
 h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 1rem; text-wrap: balance; }
-h2 { font-size: 1.3rem; line-height: 1.3; margin: 2.5rem 0 .75rem; }
+h2 { font-size: 1.3rem; line-height: 1.3; margin: 2.5rem 0 .75rem; } main > h2:first-child { margin-top: 0; } h3 + p { margin-top: 0; }
 a { color: var(--link); text-underline-offset: .15em; overflow-wrap: anywhere; }
 a:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
 time, .date { color: var(--soft); font-size: .9rem; }

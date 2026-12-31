@@ -14,8 +14,8 @@
 <header>
   <a class="name" href="/">{{ site.title }}</a>
   <nav>
-    <a href="/respiratory-illness-forecasting/"{% if page.url contains "/respiratory-illness-forecasting/" %} aria-current="true"{% endif %}>Respiratory illness forecasting</a>
-    <a href="/ebola-forecasting/"{% if page.url contains "/ebola-forecasting/" %} aria-current="true"{% endif %}>Ebola forecasting</a>
+    {% if page.url == "/respiratory-illness-forecasting/" %}<span aria-current="page">Respiratory illness forecasting</span>{% else %}<a href="/respiratory-illness-forecasting/">Respiratory illness forecasting</a>{% endif %}
+    {% if page.url == "/ebola-forecasting/" %}<span aria-current="page">Ebola forecasting</span>{% else %}<a href="/ebola-forecasting/">Ebola forecasting</a>{% endif %}
   </nav>
 </header>
 <main>
