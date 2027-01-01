@@ -3,10 +3,11 @@ layout: part
 title: Flu
 up: /respiratory-illness-forecasting/united-states/
 up_name: United States
+toc: true
 ---
 <p>The CDC's flu hub is called <a href="https://github.com/cdcepi/FluSight-forecast-hub">FluSight</a>. This season it runs from October 2026 to May 2027.</p>
 
-<h2>What it wants</h2>
+<h2 id="what-it-wants">What it wants</h2>
 <p><strong>Main target:</strong> the number of new hospital admissions with confirmed flu per week, for each state, Washington DC, Puerto Rico and the country as a whole. Each forecast covers the current week and the next three, with 23 quantiles for each week.</p>
 <p><strong>Secondary, optional targets</strong>, from highest to lowest priority for the CDC:</p>
 <ol>
@@ -16,7 +17,7 @@ up_name: United States
 <li>The number of admissions in the peak week, as 23 quantiles.</li>
 </ol>
 
-<h2>How it is scored</h2>
+<h2 id="how-it-is-scored">How it is scored</h2>
 <p>The hub's <a href="https://github.com/cdcepi/FluSight-forecast-hub/blob/main/model-output/README.md#evaluation-criteria">documentation</a> only describes this season's scoring briefly: it names the main score (the WIS, see below), requires at least 75% of the main target's forecasts, and says that past rankings used a log scale. I wasn't able to find a definitive description of the final ranking, but I expect it to work as it did last season, which the CDC describes in its <a href="https://www.cdc.gov/flu-forecasting/evaluation/2025-2026-report.html">final report</a>:</p>
 <ul>
 <li>Only hospital admissions counted, and only for the states and Washington DC, not the national total.</li>
@@ -49,10 +50,10 @@ up_name: United States
 <!-- /round -->
 <p>FYI: Google "won" the 2025/2026 season. Its model was the best of the individual teams' submissions.</p>
 
-<h2>My approach</h2>
+<h2 id="my-approach">My approach</h2>
 <p>I use my <a href="/respiratory-illness-forecasting/my-approach/">general approach</a>. The details below are specific to flu hospital admissions.</p>
 
-<h3>Primary data</h3>
+<h3 id="primary-data">Primary data</h3>
 <p>For flu, I take the following primary data as input:</p>
 <div class="table"><table>
 <thead><tr><th>Name</th><th>Description</th><th>Source</th></tr></thead>
@@ -67,7 +68,7 @@ up_name: United States
 </tbody>
 </table></div>
 
-<h3>Input Data Corrections</h3>
+<h3 id="input-data-corrections">Input Data Corrections</h3>
 <p>I correct the following inputs:</p>
 <ul>
 <li><strong>Hospital admissions</strong> are multiplied by the state's usual number of beds divided by the beds of the hospitals that have reported. If a report is nearly empty, I replace it with the value expected from the weeks before.</li>
@@ -75,7 +76,7 @@ up_name: United States
 </ul>
 <p>See <a href="/respiratory-illness-forecasting/data-corrections/#flu">Data corrections</a> for the details, and for how much this helps.</p>
 
-<h3>Model inputs</h3>
+<h3 id="model-inputs">Model inputs</h3>
 <p>From the corrected data, I calculate the inputs to the models. Admissions and ED shares are on a log scale, so a difference is a growth rate. "All" means every model described below except the flat line.</p>
 <div class="table"><table>
 <thead><tr><th>Name</th><th>Description</th><th>Used by</th></tr></thead>
@@ -93,7 +94,7 @@ up_name: United States
 </tbody>
 </table></div>
 
-<h3>Models</h3>
+<h3 id="models">Models</h3>
 <p><em>I have used this blend for my submissions since the round of December 26, 2026. The national mix described at the end of this section starts with the round of January 2, 2027.</em></p>
 <p>Each state's forecast is a weighted average of six models, quantile by quantile:</p>
 <div class="table"><table>
@@ -113,7 +114,7 @@ up_name: United States
 </figure>
 <p>I set the neural network's weight by hand, after testing several values. The other five share the rest in proportions fitted on the 2023–24 to 2025–26 seasons. The weights shown are rounded.</p>
 <p>The national forecast is different: half comes from a ridge regression on the national numbers, and half from adding up my state forecasts.</p>
-<h3>What I tried without success</h3>
+<h3 id="what-i-tried-without-success">What I tried without success</h3>
 <p>I also tested the ideas below on past seasons. None of them made my forecasts clearly better, so I left them out. Some may still work in another form.</p>
 <p>Data:</p>
 <div class="table"><table>
@@ -159,7 +160,7 @@ up_name: United States
 </tbody>
 </table></div>
 
-<h3>A note on Chronos</h3>
+<h3 id="a-note-on-chronos">A note on Chronos</h3>
 <p><a href="https://github.com/amazon-science/chronos-forecasting">Chronos</a> is a family of forecasting models from Amazon. They come already trained on a large collection of time series of many kinds, so they can forecast a new series without being trained on it first.</p>
 <p>I deliberately don't use Chronos, or any other pretrained forecasting model, in my submissions. Anyone can run those as they are. I want my forecasts to come from my own combination of data, corrections and models. I only use Chronos as a yardstick to compare my models with.</p>
 

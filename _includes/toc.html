@@ -1,0 +1,21 @@
+{%- comment -%} Table of contents, built from the h2 and h3 headings that have an id. Goes in front of the first h2. {%- endcomment -%}
+{%- assign parts = content | split: '<h2 id="' -%}
+{{ parts[0] }}
+<nav class="toc" aria-label="Contents">
+<p>Contents</p>
+<ul>
+{%- for part in parts offset: 1 %}
+<li><a href="#{{ part | split: '"' | first }}">{{ part | split: '</h2>' | first | split: '">' | last | strip_html }}</a>
+{%- assign subs = part | split: '<h3 id="' -%}
+{%- if subs.size > 1 %}
+<ul>
+{%- for sub in subs offset: 1 %}
+<li><a href="#{{ sub | split: '"' | first }}">{{ sub | split: '</h3>' | first | split: '">' | last | strip_html }}</a></li>
+{%- endfor %}
+</ul>
+{%- endif -%}
+</li>
+{%- endfor %}
+</ul>
+</nav>
+{% for part in parts offset: 1 %}<h2 id="{{ part }}{% endfor %}

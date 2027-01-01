@@ -3,12 +3,13 @@ layout: part
 title: Japan
 up: /respiratory-illness-forecasting/
 up_name: Respiratory illness forecasting
+toc: true
 ---
 <p>I started working on Japan at the end of December 2026, shortly after my first submissions to the CDC's hubs. Unlike for the US, Canada and Europe, I didn't find a central hub to which anyone can submit forecasts. I searched in English and Japanese, so one may still exist that I missed.</p>
 <p>I therefore borrowed the concept and the file format of the CDC's hubs and publish my weekly forecasts for flu, COVID-19 and RSV in <a href="https://github.com/kawrydav/japan-respiratory-forecast-hub">a repository of my own</a>. Each forecast is saved there before the values it predicts are published, so anyone can check later how good it was.</p>
 <p>This is a personal project. It has no connection to the Japanese government or its health institute, the JIHS.</p>
 
-<h2>Similar efforts</h2>
+<h2 id="similar-efforts">Similar efforts</h2>
 <p>I'm not the only one who forecasts respiratory illnesses in Japan. These are the efforts I found:</p>
 <div class="table"><table>
 <thead><tr><th>Who</th><th>What they forecast</th><th>How it differs from mine</th></tr></thead>
@@ -21,7 +22,7 @@ up_name: Respiratory illness forecasting
 </table></div>
 <p><strong>The first one is closest to what I do.</strong> It started in November 2026, only a month before mine, and works in a strikingly similar way: it uses the same public data, learns from all 47 prefectures together with the same kind of model (LightGBM), runs automatically on GitHub every week, and keeps its past forecasts so that they can be checked.</p>
 
-<h2>What I forecast</h2>
+<h2 id="what-i-forecast">What I forecast</h2>
 <p>The main difference from the CDC's hubs is what is counted. Japan's weekly data doesn't come from all hospitals, but from a fixed group of clinics and hospitals, called sentinel sites. The forecast is the average number of new patients per site and week. A value of 10 for flu means that each site reported 10 new flu patients on average. RSV is only reported by the pediatric sites.</p>
 <div class="table"><table>
 <thead><tr><th></th><th>CDC's hubs</th><th>My forecasts for Japan</th></tr></thead>
@@ -41,10 +42,10 @@ up_name: Respiratory illness forecasting
 <p>I would have liked to forecast hospital patients as well, but I found no current hospital data per prefecture that can be downloaded.</p>
 <p>The rest works as in the CDC's hubs. There is an automatic check of each file, a weekly report with the weighted interval score, and an ensemble as soon as at least two teams take part. Others are welcome to <a href="https://github.com/kawrydav/japan-respiratory-forecast-hub#taking-part">send their own forecasts</a>. So far, mine are the only ones.</p>
 
-<h2>My approach</h2>
+<h2 id="my-approach">My approach</h2>
 <p>I use my <a href="/respiratory-illness-forecasting/my-approach/">general approach</a>. The details below are specific to Japan.</p>
 
-<h3>Primary data</h3>
+<h3 id="primary-data">Primary data</h3>
 <div class="table"><table>
 <thead><tr><th>Name</th><th>Description</th><th>Source</th></tr></thead>
 <tbody>
@@ -54,10 +55,10 @@ up_name: Respiratory illness forecasting
 </tbody>
 </table></div>
 
-<h3>Input Data Corrections</h3>
+<h3 id="input-data-corrections">Input Data Corrections</h3>
 <p>None are needed for the newest values. Only about 4% of the values are changed after they are first published, and Japan's total changes by just 0.2–0.3% on average. For comparison, the first national value for flu admissions in the US is about 11% too low on average.</p>
 
-<h3>Model inputs</h3>
+<h3 id="model-inputs">Model inputs</h3>
 <p>All inputs are on a log scale, so a difference is a growth rate.</p>
 <div class="table"><table>
 <thead><tr><th>Name</th><th>Description</th><th>Used by</th></tr></thead>
@@ -72,7 +73,7 @@ up_name: Respiratory illness forecasting
 </tbody>
 </table></div>
 
-<h3>Models</h3>
+<h3 id="models">Models</h3>
 <p>Each forecast is a weighted average of the models below, quantile by quantile:</p>
 <div class="table"><table>
 <thead><tr><th>Name</th><th>Description</th><th>Weight, flu and COVID-19</th><th>Weight, RSV</th></tr></thead>
@@ -89,7 +90,7 @@ up_name: Respiratory illness forecasting
 <li><strong>Flu ranges are made 20% wider</strong>, because they contained the actual value too rarely.</li>
 </ul>
 
-<h3>What I tried without success</h3>
+<h3 id="what-i-tried-without-success">What I tried without success</h3>
 <p>I also tested the ideas below on past weeks. None of them made my forecasts clearly better, so I left them out.</p>
 <div class="table"><table>
 <thead><tr><th>Name</th><th>What I tried</th></tr></thead>

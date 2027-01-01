@@ -2,6 +2,7 @@
 layout: default
 title: Ebola forecasting
 description: Weekly forecasts for the 2026 Ebola outbreak in the Democratic Republic of the Congo
+toc: true
 ---
 <h1>Ebola forecasting</h1>
 <p>In 2026, an outbreak of Ebola began in the Democratic Republic of the Congo. The <a href="https://www.cbsnews.com/news/congo-ebola-outbreak-red-cross-workers/">first known infections</a> probably happened in March, and on May 17 the World Health Organization declared a <a href="https://www.who.int/news/item/17-05-2026-epidemic-of-ebola-disease-in-the-democratic-republic-of-the-congo-and-uganda-determined-a-public-health-emergency-of-international-concern">public health emergency of international concern</a>. This particular outbreak is caused by the Bundibugyo virus and is by far the largest so far of this type of Ebola. As of December 30, 2026, there have been <a href="https://en.wikipedia.org/wiki/2026_Ebola_epidemic">approximately 14,200 confirmed cases</a> in the country, with a 51% fatality rate.</p>
@@ -9,7 +10,7 @@ description: Weekly forecasts for the 2026 Ebola outbreak in the Democratic Repu
 <p>As of December 31, 2026, 10 teams are <a href="https://github.com/InsightNet-US/BDBV-Modeling-Hub/tree/main/model-output">submitting forecasts</a>, among them teams from Johns Hopkins University, Northeastern University and the London School of Hygiene &amp; Tropical Medicine.</p>
 <p>I plan to take part from the round of January 9, 2027. I haven't submitted anything yet. Here I outline my approach.</p>
 
-<h2>What the hub collects</h2>
+<h2 id="what-the-hub-collects">What the hub collects</h2>
 <p><strong>Main target:</strong> the number of confirmed cases per week, counted by the week in which people first fell ill. Teams can choose which places to cover: the whole country, its 26 provinces, its 519 health zones, or any combination thereof.</p>
 <p>Cases are often reported days or weeks after people first fall ill, so the reported case numbers for recent weeks are incomplete and fairly unreliable. The hub therefore asks for two things:</p>
 <ul>
@@ -19,7 +20,7 @@ description: Weekly forecasts for the 2026 Ebola outbreak in the Democratic Repu
 <p>Instead of quantiles (like those asked for by the <a href="/respiratory-illness-forecasting/united-states/flu/">CDC's FluSight hub</a>), each team sends 100 sample trajectories for each place. Each trajectory represents a possible course of the outbreak from week to week, and covers both the past weeks (nowcast) and the coming ones (forecast).</p>
 <p><strong>Second target:</strong> the effective reproduction number, which is how many people each infected person infects on average. I don't submit it for now.</p>
 
-<h2>How it is scored</h2>
+<h2 id="how-it-is-scored">How it is scored</h2>
 <p>The hub's documentation doesn't say how forecasts are scored or ranked. For my own tests, I use:</p>
 <ul>
 <li>The weighted interval score (WIS), as in the <a href="/respiratory-illness-forecasting/united-states/flu/">CDC's flu hub</a>. It is better when the forecast is close to what happened and its range is narrow.</li>
@@ -27,14 +28,14 @@ description: Weekly forecasts for the 2026 Ebola outbreak in the Democratic Repu
 <li>A comparison with the hub's own simple baseline, separately for the country, the provinces and the health zones.</li>
 </ul>
 
-<h2>My approach</h2>
-<h3>Nowcasting</h3>
+<h2 id="my-approach">My approach</h2>
+<h3 id="my-approach-nowcasting">Nowcasting</h3>
 <p>I estimate missing cases by 1) applying adjustments learned from past reporting delays and 2) further adjusting the numbers based on a second report, the daily Ebola situation report of the INSP (see <a href="#nowcasting">below</a> for more details).</p>
 
-<h3>Forecasting</h3>
+<h3 id="my-approach-forecasting">Forecasting</h3>
 <p>My model uses <em>random walks</em> to predict future values based on the nowcasted current values. See further <a href="#why-random-walks">below</a> for the justification.</p>
 
-<h3>Primary input data</h3>
+<h3 id="primary-input-data">Primary input data</h3>
 <div class="table"><table>
 <thead><tr><th>Name</th><th>Description</th><th>Source</th></tr></thead>
 <tbody>
@@ -156,7 +157,7 @@ Both factors are based on few cases. To keep a single one from having too much i
 <a href="/assets/ebola/first-health-zones.png"><img src="/assets/ebola/first-health-zones.png" width="2220" height="2306" alt="Map of the health zones with most of the cases expected from December 27, 2026, to January 23, 2027, led by Beni with 590, Mutwanga with 210, and Oicha with 170"></a>
 </figure>
 
-<h2>Extra details</h2>
+<h2 id="extra-details">Extra details</h2>
 <h3 id="why-random-walks">Why random walks</h3>
 <p>I use random walks because recent rises and falls seem to be a poor guide to what comes next: they rarely lasted in earlier Ebola outbreaks, and with incomplete numbers, some of them aren't even real. A random walk also needs very little data to learn from.</p>
 <p>I compared random walks with two alternatives:</p>
@@ -167,7 +168,7 @@ Both factors are based on few cases. To keep a single one from having too much i
 <p>Probably this purely numerical observation is itself grounded in some concrete properties of how Ebola actually spreads. A <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4322058">study of the West African outbreak</a> found that local growth tends to slow down early, and suggests possible reasons: the disease spreads mostly within close groups, people change their behavior, and control measures take effect. I can't say yet which of these matter here.</p>
 <p id="surge">The weak spot of a random walk is that it lags behind when cases rise or fall for a long time. To see by how much, I simulated a surge: the outbreak runs as it really did until late November 2026, and then cases double within four weeks, as they did in June. While cases were rising, my forecasts for the coming weeks were about 40% too low, and their 80% ranges contained the true number only about 15% of the time. The estimate for the newest completed week was about 25% too low, but those for the weeks before it were nearly right. Once the rise ended, the model caught up within one to two weeks.</p>
 
-<h3>What I tried without success</h3>
+<h3 id="what-i-tried-without-success">What I tried without success</h3>
 <p>I also tested the ideas below on past weeks. None of them reliably made my forecasts better, so I left them out.</p>
 <div class="table"><table>
 <thead><tr><th>Name</th><th>What I tried</th></tr></thead>
@@ -184,6 +185,6 @@ Both factors are based on few cases. To keep a single one from having too much i
 
 <p>The code is <a href="https://github.com/kawrydav/ebola-locale-models">on GitHub</a>.</p>
 
-<h3>Data credits</h3>
+<h3 id="data-credits">Data credits</h3>
 <p>Surveillance data: Institut National de Santé Publique (INSP) and the Incident Management Support Team (IMST), Democratic Republic of the Congo. Processed by the Atlantic Coast Center for Infectious Disease Dynamics and Analytics (ACCIDDA) and the Kinshasa School of Public Health, University of Kinshasa, and distributed through the BDBV Modeling Hub (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).</p>
 <p>This is an independent project, not official public health advice.</p>

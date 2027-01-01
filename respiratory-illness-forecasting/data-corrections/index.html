@@ -3,6 +3,7 @@ layout: part
 title: Data corrections
 up: /respiratory-illness-forecasting/
 up_name: Respiratory illness forecasting
+toc: true
 ---
 <p>My models predict the coming weeks from a set of weekly input variables, such as a state's prior flu-related hospital admissions or its recent share of emergency department visits that are due to flu. The most recent values of these variables matter most, but they are also the least reliable: the first published value for a given week is often based on incomplete reports from the underlying reporting entities (e.g., the hospitals providing weekly admission figures), and is revised over the following weeks as more reports arrive.</p>
 <p>Since the true final value for some variables is only known after a forecast is due, I need to use heuristics at the time of submission to guess what the variable will be later, and give my models this guess instead of the current erroneous published value. The heuristics behind these guesses are described further on this page.</p>
@@ -13,7 +14,7 @@ up_name: Respiratory illness forecasting
 <p>To quantify how wrong the initially published values usually are, I compared them with the CDC's <strong>current</strong> values for the same weeks, over the past year (up to the week ending November 21, 2026).</p>
 <p>In the tables below, "Average error, as published" is the average difference between the initially published value and the current (presumed to be final) value, in either direction, as a percentage of the current value. "Exact" means that the two are the same. "Average error, post-correction" is the remaining error after my heuristic corrections were applied (more on those heuristics further down).</p>
 
-<h3>Hospital admissions</h3>
+<h3 id="hospital-admissions">Hospital admissions</h3>
 <p>The first published statewide value is usually too low, because not all hospitals report on time. The below table describes this in a bit more detail. Note that these are approximate values only: The table excludes cases where the current admissions figure is very small (below 20), as corrections in such cases are not very important. Note also that these averages hide some large misses: in 11% of cases, a state's first value for the newest week was more than 25% too low!</p>
 <div class="table"><table>
 <thead><tr><th>Data</th><th>Published value was</th><th>Average error, as published</th><th>Average error, post-correction</th></tr></thead>
@@ -59,7 +60,7 @@ up_name: Respiratory illness forecasting
 </ul>
 <p><strong>Future work.</strong> In theory, a smarter model could learn to guess the true admissions from the published value and everything else known at the time. I leave this for later.</p>
 
-<h3>ED shares</h3>
+<h3 id="ed-shares">ED shares</h3>
 <p>The first published share is usually too low as well, but by less.</p>
 <div class="table"><table>
 <thead><tr><th>Data</th><th>Published value was</th><th>Average error, as published</th><th>Average error, post-correction</th></tr></thead>
@@ -80,7 +81,7 @@ up_name: Respiratory illness forecasting
 <li><strong>Short history.</strong> Dated copies of the ED shares only go back to December 2025, so there is only about a year to learn from.</li>
 </ul>
 
-<h3>Effect on my forecasts</h3>
+<h3 id="effect-on-my-forecasts">Effect on my forecasts</h3>
 <p>This is the effect of both corrections together on my forecasts of hospital admissions. I replayed the 39 forecast rounds from December 20, 2025 to December 12, 2026 with my current blend, once with the corrections and once with the numbers as published. The score is the WIS on a log scale, where lower is better:</p>
 <div class="table"><table>
 <thead><tr><th>Forecasts</th><th>Change in WIS with corrections</th></tr></thead>

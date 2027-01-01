@@ -3,10 +3,11 @@ layout: part
 title: Europe
 up: /respiratory-illness-forecasting/
 up_name: Respiratory illness forecasting
+toc: true
 ---
 <p><a href="https://respicast.ecdc.europa.eu/">RespiCast</a> is a group of open forecasting hubs for Europe, led by the ECDC, the EU's public health agency. I submit to its <a href="https://github.com/european-modelling-hubs/RespiCast-SyndromicIndicators">hub for doctor visits</a>, starting with the round of December 30, 2026. There is also a <a href="https://github.com/european-modelling-hubs/RespiCast-Covid19">hub for COVID-19</a> hospital admissions, where I don't take part. My test forecasts for it have been worse than the hub's simple baseline since October 2026.</p>
 
-<h2>What the hub wants</h2>
+<h2 id="what-the-hub-wants">What the hub wants</h2>
 <p>There are two targets, both as the number of cases per 100,000 people and week, reported by doctors' offices:</p>
 <ul>
 <li><strong>ILI</strong> (influenza-like illness): patients with symptoms that look like flu.</li>
@@ -15,22 +16,22 @@ up_name: Respiratory illness forecasting
 <p>Both are about symptoms, not about a particular virus. This is a big difference from the CDC's hubs, which count hospital patients with a confirmed illness.</p>
 <p>Forecasts are per country, with England, Wales, Scotland and Northern Ireland counted separately. There is no total for Europe. Each forecast covers four weeks, with the same 23 quantiles as in the US. Not every country reports both values, or reports them in time. My first submission has ILI for 25 countries and ARI for 23.</p>
 
-<h2>By when</h2>
+<h2 id="by-when">By when</h2>
 <p>Forecasts are due every Wednesday by 23:59 Central European Time. New data usually comes out on the Friday before and covers the weeks up to the previous Sunday. When a round closes, the newest value in the hub is therefore ten days old.</p>
 
-<h2>How it is scored</h2>
+<h2 id="how-it-is-scored">How it is scored</h2>
 <p>The hub's <a href="https://github.com/european-modelling-hubs/RespiCast-SyndromicIndicators/wiki/Forecast-Evaluation">documentation</a> names two scores: the weighted interval score (WIS), which I explain on the <a href="/respiratory-illness-forecasting/united-states/flu/">CDC flu page</a>, and the absolute error of the median. Both are compared with a simple baseline model.</p>
 
-<h2>The ensemble</h2>
+<h2 id="the-ensemble">The ensemble</h2>
 <p>As in the CDC's hubs, the ensemble is the median of the teams' forecasts, quantile by quantile.</p>
 
-<h2>What the forecasts are used for</h2>
+<h2 id="what-the-forecasts-are-used-for">What the forecasts are used for</h2>
 <p>RespiCast <a href="https://respicast.ecdc.europa.eu/background/">aims to provide</a> “health sector decision-makers and the general public with reliable information about the near-term burden of respiratory illnesses”. The ensemble is published on its website every Thursday. I haven't found an example of a decision that was based on it.</p>
 
-<h2>My approach</h2>
+<h2 id="my-approach">My approach</h2>
 <p>I use my <a href="/respiratory-illness-forecasting/my-approach/">general approach</a>. The details below are specific to Europe.</p>
 
-<h3>Primary data</h3>
+<h3 id="primary-data">Primary data</h3>
 <div class="table"><table>
 <thead><tr><th>Name</th><th>Description</th><th>Source</th></tr></thead>
 <tbody>
@@ -41,12 +42,12 @@ up_name: Respiratory illness forecasting
 </tbody>
 </table></div>
 
-<h3>National values before the deadline</h3>
+<h3 id="national-values-before-the-deadline">National values before the deadline</h3>
 <p>Some countries publish the first week that has to be forecast before the round closes. Bulgaria, Czechia and Slovakia usually do so by Tuesday, and France on Wednesday evening. These values are public, but they only reach the hub after the deadline.</p>
 <p>I use them. If the first week is already published, my forecast for it is that value, with a range for later corrections. The three weeks after it then start from a newer value too. In a test on 58 past rounds, this reduced the error of my forecasts for France by about 35%.</p>
 <p>I want to be open about this, because it makes the first week less of a forecast. Any team could do the same. The hub could remove the advantage by collecting these values itself, or by scoring the first week separately.</p>
 
-<h3>Input Data Corrections</h3>
+<h3 id="input-data-corrections">Input Data Corrections</h3>
 <ul>
 <li><strong>Later revisions:</strong> many countries revise their newest values, often in the same direction each time. France's first values, for example, later fall by 7–9%. I learn the usual revision of each country from the hub's past copies of the data and apply it to the newest values.</li>
 <li><strong>Cyprus:</strong> its first ARI values are usually raised by about half. The cause seems to be that visits by children are reported late: the rates per age group are nearly final, but the total is too low for them. I use the age groups to detect which totals are incomplete, and only raise those. This cut the typical error of the newest value by about half.</li>
@@ -54,7 +55,7 @@ up_name: Respiratory illness forecasting
 <li><strong>A common scale:</strong> countries count very differently. In weeks when Malta reports over 10,000 cases per 100,000 people, England reports 30. I rescale each country so that 100 is a level it exceeds in only 5% of its weeks. The models can then learn from all countries together.</li>
 </ul>
 
-<h3>Model inputs</h3>
+<h3 id="model-inputs">Model inputs</h3>
 <p>All inputs are on a log scale, so a difference is a growth rate.</p>
 <div class="table"><table>
 <thead><tr><th>Name</th><th>Description</th></tr></thead>
@@ -67,7 +68,7 @@ up_name: Respiratory illness forecasting
 </table></div>
 <p>The regression uses fewer of these: growth over one, two and four weeks, the level and the season.</p>
 
-<h3>Models</h3>
+<h3 id="models">Models</h3>
 <p>The forecast is the average of three models, quantile by quantile, each with the same weight. All three learn from the ILI and ARI values of all countries together:</p>
 <div class="table"><table>
 <thead><tr><th>Name</th><th>Description</th></tr></thead>
@@ -78,7 +79,7 @@ up_name: Respiratory illness forecasting
 </tbody>
 </table></div>
 
-<h3>What I tried without success</h3>
+<h3 id="what-i-tried-without-success">What I tried without success</h3>
 <p>I also tested the ideas below on past weeks. None of them made my forecasts clearly better, so I left them out.</p>
 <div class="table"><table>
 <thead><tr><th>Name</th><th>What I tried</th></tr></thead>

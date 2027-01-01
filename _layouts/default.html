@@ -19,7 +19,7 @@
   </nav>
 </header>
 <main>
-{{ content }}
+{% if page.toc %}{% include toc.html %}{% else %}{{ content }}{% endif %}
 </main>
 </body>
 </html>

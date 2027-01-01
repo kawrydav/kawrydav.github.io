@@ -3,10 +3,11 @@ layout: part
 title: COVID-19
 up: /respiratory-illness-forecasting/united-states/
 up_name: United States
+toc: true
 ---
 <p>The CDC's COVID-19 hub is called the <a href="https://github.com/CDCgov/covid19-forecast-hub">COVID-19 Forecast Hub</a>. Unlike the flu hub, it takes forecasts all year round.</p>
 
-<h2>What it wants</h2>
+<h2 id="what-it-wants">What it wants</h2>
 <p><strong>Main target:</strong> the number of new hospital admissions with confirmed COVID-19 per week, for each state, Washington DC, Puerto Rico and the country as a whole. Each forecast covers the current week and the next three, with 23 quantiles for each week.</p>
 <p><strong>Secondary, optional targets:</strong></p>
 <ul>
@@ -15,7 +16,7 @@ up_name: United States
 </ul>
 <p>I submit the main target and the ED share, but no trajectories.</p>
 
-<h2>How it is scored</h2>
+<h2 id="how-it-is-scored">How it is scored</h2>
 <p>The hub's <a href="https://github.com/CDCgov/covid19-forecast-hub/blob/main/model-output/README.md#evaluation-criteria">documentation</a> only says that forecasts will be evaluated using a variety of metrics, including the WIS or "weighted interval score". I haven't found a final report for last season like the one for flu. Perhaps the scoring will be similar to the one for <a href="/respiratory-illness-forecasting/united-states/flu/">flu</a>, where I describe it in more detail.</p>
 <p>I started with the round of December 26, 2026.</p>
 <!-- round -->
@@ -39,10 +40,10 @@ up_name: United States
 </figure>
 <!-- /round -->
 
-<h2>My approach</h2>
+<h2 id="my-approach">My approach</h2>
 <p>I use my <a href="/respiratory-illness-forecasting/my-approach/">general approach</a>. The details below are specific to COVID-19 hospital admissions.</p>
 
-<h3>Primary data</h3>
+<h3 id="primary-data">Primary data</h3>
 <p>For COVID-19, I take the following primary data as input:</p>
 <div class="table"><table>
 <thead><tr><th>Name</th><th>Description</th><th>Source</th></tr></thead>
@@ -55,7 +56,7 @@ up_name: United States
 </tbody>
 </table></div>
 
-<h3>Input Data Corrections</h3>
+<h3 id="input-data-corrections">Input Data Corrections</h3>
 <p>I correct the following inputs, in the same way as for flu:</p>
 <ul>
 <li><strong>Hospital admissions</strong> are multiplied by the state's usual number of beds divided by the beds of the hospitals that have reported. If a report is nearly empty, I replace it with the value expected from the weeks before.</li>
@@ -63,7 +64,7 @@ up_name: United States
 </ul>
 <p>See <a href="/respiratory-illness-forecasting/data-corrections/#flu">Data corrections</a> for the details. The error figures there are for flu.</p>
 
-<h3>Model inputs</h3>
+<h3 id="model-inputs">Model inputs</h3>
 <p>From the corrected data, I calculate the inputs to the models. Admissions and ED shares are on a log scale, so a difference is a growth rate. "All" means every model described below.</p>
 <div class="table"><table>
 <thead><tr><th>Name</th><th>Description</th><th>Used by</th></tr></thead>
@@ -82,7 +83,7 @@ up_name: United States
 </table></div>
 <p>Two of these differ from flu on purpose. COVID-19 waves don't keep to a season, so the regressions and trees don't see the time of year. And COVID-19 admissions have fallen from year to year, so I compare the current level with the past 52 weeks instead of all past years.</p>
 
-<h3>Models</h3>
+<h3 id="models">Models</h3>
 <p><em>I have used this blend for my submissions since the round of December 26, 2026.</em></p>
 <p>Each forecast is a weighted average of the models below, quantile by quantile. The national forecast uses different weights than the states:</p>
 <div class="table"><table>
@@ -98,7 +99,7 @@ up_name: United States
 <p>The neural network has the same design as the one for <a href="/respiratory-illness-forecasting/united-states/flu/">flu</a>, where I show a picture of it, but with inputs for COVID-19.</p>
 <p>I forecast the ED share separately. Half comes from a regression and quantile trees that learn from past ED shares, not from admissions, with their ranges made 1.3 times as wide because they were too narrow in my tests. The other half comes from a second neural network.</p>
 
-<h3>What I tried without success</h3>
+<h3 id="what-i-tried-without-success">What I tried without success</h3>
 <p>I also tested the ideas below on past weeks. None of them made my forecasts clearly better, so I left them out. Some may still work in another form.</p>
 <p>Data:</p>
 <div class="table"><table>
