@@ -1,0 +1,146 @@
+---
+layout: part
+title: Dengue in China
+description: Monthly forecasts of dengue cases in China, and how they are made
+up: /dengue-forecasting/
+up_name: Dengue forecasting
+toc: true
+---
+<p>China has dengue outbreaks nearly every summer and autumn, and hardly any cases in winter. Since January 2027, I have taken part in an open hub that collects monthly forecasts of the number of cases in the country. Here I describe what is special about dengue in China, what the hub asks for, and my approach.</p>
+
+<h2 id="dengue-in-china">What is special about China</h2>
+<p><strong>Most outbreaks start with a traveler.</strong> From 2005 to 2025, China recorded 148,893 dengue cases. About 90% of these people were infected in China, and only 10% abroad. However, the cases from abroad <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13187653/">seem to be what starts the local outbreaks</a>, since they rise shortly before the local season begins. Many of these travelers came from Cambodia in earlier years, and more recently from Myanmar.</p>
+<p><strong>Two provinces have most of the cases.</strong> Of the people who were infected in China from 2005 to 2020, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8997546/">74% were in Guangdong and 14% in Yunnan</a>. They are quite different:</p>
+<div class="table"><table>
+<thead><tr><th></th><th>Guangdong</th><th>Yunnan</th></tr></thead>
+<tbody>
+<tr><td>Location</td><td>On the south coast, next to Hong Kong, with very large cities such as Guangzhou</td><td>In the southwest, on the border with Myanmar, Laos and Vietnam</td></tr>
+<tr><td>Mosquito</td><td><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8979027/">Tiger mosquito</a></td><td>Tiger mosquito, and also the yellow fever mosquito, which has <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8997546/">become widespread</a> there</td></tr>
+<tr><td>Cases from abroad</td><td>From <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13187653/">many different countries</a></td><td><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13187653/">71% from Myanmar</a></td></tr>
+</tbody>
+</table></div>
+<p><strong>A clear season.</strong> In Guangdong, dengue mainly spreads <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8979027/">from July to October</a>. Winter interrupts it. In Guangzhou, the tiger mosquito even prepares for winter in advance: once there are <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6092856/">fewer than about 12.3 hours of light</a> per day, most of its eggs stop developing until spring.</p>
+<p><strong>A few extreme years.</strong> The <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8979027/">largest outbreaks in Guangdong</a> since 1978 were those of 1980 (about 450,000 cases), 1986 (119,000) and 2014 (45,000). The one in 2014 has been studied in detail. One study found that <a href="https://www.nature.com/articles/s41467-019-09035-x">everything was favorable at the same time</a>: cases from abroad, number of mosquitoes, temperature and other local conditions. In most other years, at least one of these held the outbreak back. Another study points to <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5115708/">mosquito control that started late</a>. According to its simulations, starting two weeks earlier would have cut the number of cases by more than half.</p>
+<p><strong>A mosquito factory.</strong> Researchers in Guangzhou breed male tiger mosquitoes that can't have offspring with wild females, and release them by the millions. In 2016 and 2017, this <a href="https://www.nature.com/articles/s41586-019-1407-9">almost eliminated the tiger mosquito</a> on <a href="https://www.iaea.org/sites/default/files/publications/magazines/bulletin/bull60-3/6033333.pdf">two islands in the Pearl River</a>.</p>
+
+<h2 id="what-the-hub-collects">What the hub collects</h2>
+<p>The <a href="https://github.com/dailypartita/China-Infectious-Disease-Forecast-Hub">China Infectious Disease Forecast Hub</a> is run by the Guangzhou National Laboratory. It started with respiratory illnesses, which I describe on <a href="/respiratory-illness-forecasting/china/">another page</a>, and has since added dengue.</p>
+<p><strong>Target:</strong> the number of dengue cases reported in all of China per month. There are no separate forecasts for provinces.</p>
+<p><strong>Months covered:</strong> there is one round per month. Each forecast covers five months: the one before the round, the month of the round itself, and the next three. For example, the round of January 2027 covers December 2026 to April 2027. When it closes, the newest published number is that of November, so the forecasts reach one to five months ahead.</p>
+<p><strong>Format:</strong> 23 quantiles for each month, as in the <a href="/respiratory-illness-forecasting/united-states/">CDC's hubs</a>.</p>
+<p><strong>Deadline:</strong> the 4th of the month at 23:59 Beijing time, or the 3rd if the month starts on a Monday.</p>
+<p>As of January 1, 2027, one other team has submitted dengue forecasts. I haven't found any statement on what the forecasts are used for. In principle, a good forecast could help to start mosquito control in time, which seems to have mattered in 2014.</p>
+
+<h2 id="how-it-is-scored">How it is scored</h2>
+<p>The hub doesn't score dengue forecasts yet. For my own tests, I therefore had to decide how to measure the error:</p>
+<ul>
+<li><strong>Score.</strong> I use the weighted interval score (WIS), which I explain on the <a href="/respiratory-illness-forecasting/united-states/flu/">CDC flu page</a>, but calculate it on the logarithm of the number of cases. Otherwise, a single extreme year such as 2014 would decide the whole comparison. On a log scale, a forecast of 20 cases when there were 40 is about as wrong as one of 2,000 when there were 4,000.</li>
+<li><strong>Years.</strong> Each year counts the same, no matter how many cases it had. I use ten years: 2013 to 2019, and 2023 to November 2025. I left out 2020 to 2022, when China's borders were closed and there was hardly any dengue.</li>
+<li><strong>Comparison.</strong> I compare my forecasts with a simple one that assumes the change that is usual for the time of year (model 3 <a href="#the-five-models">below</a>). This is harder to beat than assuming that the number of cases stays the same, which makes no sense for an illness with such a strong season.</li>
+</ul>
+
+<h2 id="my-approach">My approach</h2>
+<p>My forecast is the average of five simple models. They make different mistakes, which partly cancel out. I explain <a href="#why-simple-models">below</a> why I don't use a single, more complex model.</p>
+
+<h3 id="primary-input-data">Primary input data</h3>
+<div class="table"><table>
+<thead><tr><th>Name</th><th>Description</th><th>Source</th></tr></thead>
+<tbody>
+<tr><td>Cases in China</td><td>Monthly number of reported dengue cases since 2004, for the whole country and for Guangdong</td><td>China CDC and Guangdong's health authorities, collected by the <a href="https://github.com/dailypartita/China-Infectious-Disease-Forecast-Hub">hub</a> and its <a href="https://github.com/dailypartita/cn_cdc_dashboard">data project</a></td></tr>
+<tr><td>Weather</td><td>Monthly temperature and rain in Guangzhou (Guangdong), and in Jinghong and Ruili (Yunnan)</td><td><a href="https://open-meteo.com/">Open-Meteo</a></td></tr>
+<tr><td>Dengue in neighboring countries</td><td>Monthly cases in Myanmar, Cambodia, Laos, Vietnam and Thailand</td><td><a href="https://opendengue.org/">OpenDengue</a></td></tr>
+<tr><td>Dengue in other places</td><td>Monthly cases in Taiwan and in the provinces of Thailand and Vietnam, only used for training</td><td><a href="https://opendengue.org/">OpenDengue</a></td></tr>
+<tr><td>Visitors in Hong Kong</td><td>Monthly number of visitors from South and Southeast Asia, as a stand-in for travel from these regions to southern China</td><td><a href="https://www.censtatd.gov.hk/en/web_table.html?id=650-80001">Census and Statistics Department</a>, Hong Kong</td></tr>
+<tr><td>Chinese visitors in Cambodia</td><td>Monthly number of visitors from China since 2014</td><td>Ministry of Tourism of Cambodia, published by <a href="https://www.nagacorp.com/">NagaCorp</a></td></tr>
+</tbody>
+</table></div>
+
+<h3 id="model-inputs">Model inputs</h3>
+<p>From these data, I calculate the following inputs for each month. The first two models learn from all of them.</p>
+<div class="table"><table>
+<thead><tr><th>Name</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td>Recent cases</td><td>Number of cases in the newest month, its change in the last two months and over the past year, and the average of the past 12 months</td></tr>
+<tr><td>Season</td><td>Time of year, as three pairs of sine and cosine waves</td></tr>
+<tr><td>Last year</td><td>Number of cases in the month to be forecast, one year earlier</td></tr>
+<tr><td>Guangdong's share</td><td>Cases in Guangdong compared with those in the rest of China</td></tr>
+<tr><td>Weather</td><td>How much warmer and wetter it was than usual for the month, in Guangdong and in Yunnan</td></tr>
+<tr><td>Neighbors</td><td>How much more dengue than usual for the month there was in the five neighboring countries, on average</td></tr>
+<tr><td>Travel</td><td>Visitors from South and Southeast Asia in Hong Kong and Chinese visitors in Cambodia, and how both changed compared with a year earlier</td></tr>
+</tbody>
+</table></div>
+<p>The season is by far the most important input. When I tested it in a version with only the recent cases and the season, leaving out the season raised the error of the first two models by 30% and 37%. The others helped much less: last year's cases lowered the error of the whole forecast by about 5%, and Guangdong's share, weather, neighbors and travel together by about 3%. I still use the latter, because studies such as the one on 2014 suggest that they matter most in the rare years when they are all favorable at once.</p>
+<p>The data on neighboring countries and travel arrive late. I assume that the last known value still holds for up to three months. After that, I leave the input out until new data is published.</p>
+
+<h3 id="the-five-models">The five models in detail</h3>
+<p>All models work with the logarithm of the number of cases:
+<br><em>y<sub>t</sub></em> = ln(<em>c<sub>t</sub></em> + 1)
+<br>where <em>c<sub>t</sub></em> is the number of cases in month <em>t</em>. Adding 1 keeps the formula valid for months without any cases. Below, <em>T</em> is the newest month with a published number, and <em>h</em> is the number of months ahead, from 1 to 5. Each model is trained again from scratch for every round.</p>
+<ol>
+<li><strong>Ridge regression.</strong> This is a linear model of the change from the newest month:
+<br><em>y</em><sub><em>T</em>+<em>h</em></sub> = <em>y<sub>T</sub></em> + <em>&alpha;<sub>h</sub></em> + &sum;<sub><em>k</em></sub> <em>&beta;<sub>h,k</sub></em> <em>z<sub>k,T</sub></em>
+<br>where <em>z<sub>k,T</sub></em> is the value of input <em>k</em> in month <em>T</em>, and the <em>&alpha;</em>s and <em>&beta;</em>s are learned from the past. With so many inputs and so few months, an ordinary regression would mistake chance for a pattern. A <em>ridge</em> regression prevents this by pulling all <em>&beta;</em>s toward zero. To choose how strongly, I leave out one year at a time, predict it from the others, and take the strength with the smallest error. These errors also determine the range of the forecast. I measure them separately for July to November, because the number of cases is much harder to predict in these months.</li>
+<li><strong>Neural network.</strong> It learns from the same inputs, but can also find combinations, such as warm weather mattering more when many travelers arrive. It is very small, with two hidden layers of 32 units, and predicts all 23 quantiles of all five months at once. I average eight copies with different random starts.</li>
+<li><strong>Usual change for the season.</strong> This model only looks at the calendar. If the newest month is November, it takes the changes from November to the following months in each of the last ten years, and adds them to the newest number. The quantiles of these ten changes are the forecast.</li>
+<li><strong>Neural network that learns from other places.</strong> China has only about 250 months of data, and no two outbreaks are alike. This network therefore gets half of its training examples from Taiwan, Thailand and Vietnam. A <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7014037/">study of 20 Chinese cities</a> found that learning from other places helps where there are few cases. For these other places, the network only sees their own cases and the time of year.</li>
+<li><strong>Usual level of the month.</strong> This model ignores how many cases there are at the moment, and predicts the average of the same calendar month in the last five years. (Weather forecasters call this a <em>climatology</em>.) The range again comes from the errors that this rule made in the past. I leave out February 2020 to December 2022, because of the closed borders. I added this model because the other four expected too few cases in winter. Most people who fall ill in winter probably caught dengue while traveling, so their number should depend more on travel than on the size of the last outbreak. With this model, the error for December to April fell by 12%.</li>
+</ol>
+<p><strong>Average.</strong> I take the average of the five models on the log scale, quantile by quantile, and convert it back into a number of cases:
+<br><em>C</em>(<em>p</em>) = exp[ (<em>Q</em><sub>1</sub>(<em>p</em>) + &hellip; + <em>Q</em><sub>5</sub>(<em>p</em>)) / 5 ] &minus; 1
+<br>where <em>Q<sub>i</sub></em>(<em>p</em>) is the quantile of model <em>i</em> at level <em>p</em>. All models have the same weight. I decided against learned weights, because ten years are too few to estimate them reliably.</p>
+
+<h3 id="results-of-my-tests">Results of my tests</h3>
+<p>I replayed past months, training the models each time only on what was known by then. The table shows the error for forecasts two to five months ahead, compared with the usual change for the season:</p>
+<div class="table"><table>
+<thead><tr><th>Period</th><th>Error</th><th>Share of months within the 80% range</th></tr></thead>
+<tbody>
+<tr><td>Ten earlier years</td><td>18% lower</td><td>79%</td></tr>
+<tr><td>Past year (December 2025 to November 2026)</td><td>24% lower</td><td>77%</td></tr>
+</tbody>
+</table></div>
+<p>These numbers are probably too optimistic. I chose the models based on the ten earlier years, and had also looked at the past year several times before settling on the final version. In addition, I used the data as published today, since earlier versions aren't available.</p>
+
+<h2 id="first-prediction">My first prediction</h2>
+<p>I made my first prediction on January 1, 2027. I expect a quiet winter, with about 90 cases in December and 20 to 30 per month from January to April.</p>
+<figure>
+<img src="/assets/dengue/first-china.svg" width="340" height="236" style="max-width: 30rem" alt="Forecast of dengue cases in China, middle and 80% range: December 88 (36 to 182), January 27 (8 to 77), February 25 (6 to 67), March 22 (6 to 74), April 31 (7 to 103)">
+<figcaption>Expected number of dengue cases in China per month. The dot is the middle of the forecast, and the bar is its 80% range.</figcaption>
+</figure>
+<p>The quality of this prediction will only become clear over the coming months, as the numbers are published.</p>
+
+<h2 id="extra-details">Extra details</h2>
+<h3 id="why-simple-models">Why five simple models</h3>
+<p>I use several simple models, because there is too little data to train a complex one and no single model was good in every year. In my tests, the error of the average was 14% lower than that of the best of the five models on its own. This agrees with a <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6883829/">comparison of 16 teams</a> that forecast dengue in Peru and Puerto Rico: averages of several models did better than single ones, while models with detailed biology did worse on average.</p>
+
+<h3 id="the-outbreak-of-2014">Could it have predicted 2014?</h3>
+<p>No. I gave the model only the data known in August 2014, and asked for a forecast for October, when the outbreak reached its peak. It considered as many cases as there really were to be very unlikely, with a probability of less than 1%.</p>
+<p>This is partly the price of model 5, which pulls every forecast toward a normal year. Without it, the probability was slightly above 1%. That still isn't much of a warning, but more than without the inputs on weather, neighbors and travel. I therefore consider extreme outbreaks the biggest weakness of my approach.</p>
+<p>More recently, the model would have made the opposite mistake: in 2025 and 2026, it expected larger autumn outbreaks than really happened.</p>
+
+<h3 id="what-i-tried-without-success">What I tried without success</h3>
+<p>I also tested the ideas below on past years. None of them reliably made my forecasts better, so I left them out. I only tried one or two simple versions of each, so some may still work in another form.</p>
+<div class="table"><table>
+<thead><tr><th>Name</th><th>What I tried</th></tr></thead>
+<tbody>
+<tr><td>Decision trees</td><td>Boosted decision trees (LightGBM), which I use for my <a href="/respiratory-illness-forecasting/">respiratory illness forecasts</a>. They did very well in the past year, but made the average worse in most of the ten earlier years. Trees can only repeat changes they have already seen, and failed when dengue returned in 2023</td></tr>
+<tr><td>Support vector regression</td><td>The best of several models in a <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5658193/">study of Guangdong</a>. That study used weekly data, though, and could follow an outbreak that was already under way</td></tr>
+<tr><td>Simulated mosquitoes</td><td>A step-by-step model of how mosquitoes and people infect each other, depending on temperature and rain</td></tr>
+<tr><td>Mosquito counts</td><td>Share of traps in Hong Kong that contain tiger mosquitoes, published <a href="https://www.fehd.gov.hk/english/pestcontrol/dengue_fever/record_2026.html">every month</a>. I didn't find a comparable series for mainland China</td></tr>
+<tr><td>Trends</td><td>Letting a recent rise or fall continue, but more weakly each month</td></tr>
+<tr><td>More weight on recent years</td><td>Training the first two models mostly on the last few years</td></tr>
+</tbody>
+</table></div>
+
+<p>The code is <a href="https://github.com/kawrydav/china-locale-models">on GitHub</a>, together with that of my flu and COVID-19 forecasts for China.</p>
+
+<h3 id="data-credits">Data credits</h3>
+<p>Dengue cases in other countries: <a href="https://opendengue.org/">OpenDengue</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Weather: <a href="https://open-meteo.com/">Open-Meteo</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). I converted both into monthly values. The numbers for China belong to the China CDC. I only use them to calculate my forecasts, and don't republish them.</p>
+<p>This is an independent project, not official public health advice.</p>
+
+<h2 id="interesting-papers">Interesting papers</h2>
+<ul>
+<li>R. J. Oidtman, S. Lai, Z. Huang, et al. <a href="https://www.nature.com/articles/s41467-019-09035-x">Inter-annual variation in seasonal dengue epidemics driven by multiple interacting factors in Guangzhou, China</a>. <em>Nature Communications</em>, 10, 2019. Explains why the outbreak of 2014 was so large, by simulating each year with the conditions of other years.</li>
+<li>S. Li, M. Huang, Q. Ren, Y. Zhang, and Q. Chen. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13187653/">Comparative Epidemiology and Transmission Risk Assessment of Imported and Indigenous Dengue Fever at the National and Selected Provincial Levels, China, 2005–2025</a>. <em>China CDC Weekly</em>, 8(18), 2026. Compares people infected in China with those infected abroad.</li>
+<li>J. Xu, K. Xu, Z. Li, et al. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7014037/">Forecast of Dengue Cases in 20 Chinese Cities Based on the Deep Learning Method</a>. <em>International Journal of Environmental Research and Public Health</em>, 17(2), 2020. Forecasts one month ahead with a neural network, and finds that learning from other cities helps where there are few cases.</li>
+<li>X. Zheng, D. Zhang, Y. Li, et al. <a href="https://www.nature.com/articles/s41586-019-1407-9">Incompatible and sterile insect techniques combined eliminate mosquitoes</a>. <em>Nature</em>, 572, 2019. The mosquito experiment in Guangzhou described above.</li>
+</ul>

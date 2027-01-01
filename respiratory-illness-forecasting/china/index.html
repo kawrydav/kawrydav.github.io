@@ -1,0 +1,115 @@
+---
+layout: part
+title: China
+up: /respiratory-illness-forecasting/
+up_name: Respiratory illness forecasting
+toc: true
+---
+<p>The <a href="https://github.com/dailypartita/China-Infectious-Disease-Forecast-Hub">China Infectious Disease Forecast Hub</a> is an open forecasting hub for flu, COVID-19 and dengue, run by the Guangzhou National Laboratory. It is still young: it started with COVID-19 in October 2025, and added the other two later. I take part in all three, for flu and COVID-19 starting with the round of January 4, 2027. This page is about those two. Dengue works quite differently, and has <a href="/dengue-forecasting/china/">its own page</a>.</p>
+<p>As of January 1, 2027, five other teams have submitted forecasts: Xiamen University, Lanzhou University, the Macau University of Science and Technology, the Guangzhou National Laboratory itself, and an independent participant called Yimuu.</p>
+
+<h2 id="what-the-hub-wants">What the hub wants</h2>
+<div class="table"><table>
+<thead><tr><th></th><th>Flu</th><th>COVID-19</th></tr></thead>
+<tbody>
+<tr><td>What is predicted</td><td>Percentage of lab samples from patients with flu-like illness that test positive for flu, per week</td><td>Percentage of outpatients with flu-like illness who test positive for COVID-19, per week</td></tr>
+<tr><td>Place</td><td>China as a whole</td><td>China as a whole</td></tr>
+<tr><td>Who publishes it</td><td>The <a href="https://ivdc.chinacdc.cn/cnic/zyzx/lgzb/">China National Influenza Center</a></td><td>The <a href="https://www.chinacdc.cn/jksj/jksj04_14275/">China CDC</a>, from a fixed group of hospitals</td></tr>
+</tbody>
+</table></div>
+<p>Both targets are percentages of tests, not numbers of patients. This is similar to the lab test challenge in <a href="/respiratory-illness-forecasting/canada/">Canada</a>, and different from the CDC's hubs, which count hospital admissions. A percentage doesn't say how many people are ill. If all respiratory illnesses become more common at the same time, it can even stay the same.</p>
+<p>Each forecast covers eight weeks: the one before the round, the week of the round itself, and the next six. This is twice as many as in the US. The format is the same: 23 quantiles for each week.</p>
+
+<h2 id="by-when">By when</h2>
+<p>Rounds open on Friday at 00:00 and close on the following Wednesday at 23:59 Beijing time. New data usually arrives early on Friday. Weeks run from Monday to Sunday, and the newest published week started two weeks before the Monday of the round. For the round of January 4, 2027, for example, it was the week from December 21 to 27. Even the first of the eight weeks therefore has to be forecast.</p>
+
+<h2 id="how-it-is-scored">How it is scored</h2>
+<p>The hub's <a href="https://dailypartita.github.io/China-Infectious-Disease-Forecast-Dashboard/eval.html">evaluation page</a> uses three measures: the weighted interval score (WIS), which I explain on the <a href="/respiratory-illness-forecasting/united-states/flu/">CDC flu page</a>, the absolute error of the median, and how often the actual value falls within the 95% range. Only four of the eight weeks count: the week of the round and the next three.</p>
+
+<h2 id="the-ensemble">The ensemble</h2>
+<p>As in Canada, and unlike in the CDC's hubs, each quantile of the ensemble is the average of the teams' quantiles, not their median. All models have the same weight for now. The hub <a href="https://github.com/dailypartita/China-Infectious-Disease-Forecast-Hub/blob/main/model-metadata/CNCovidHub-ensemble.yaml">plans</a> to give more weight to models that were more accurate in recent weeks.</p>
+
+<h2 id="what-the-forecasts-are-used-for">What the forecasts are used for</h2>
+<p>I haven't found any statement on this. The forecasts are public, and the hub shows them on its <a href="https://dailypartita.github.io/China-Infectious-Disease-Forecast-Dashboard/">website</a>.</p>
+
+<h2 id="my-approach">My approach</h2>
+<p>I use my <a href="/respiratory-illness-forecasting/my-approach/">general approach</a>. The details below are specific to China.</p>
+
+<h3 id="primary-data">Primary data</h3>
+<div class="table"><table>
+<thead><tr><th>Name</th><th>Description</th><th>Used for</th><th>Source</th></tr></thead>
+<tbody>
+<tr><td>Flu tests</td><td>Weekly percentage of positive tests and number of tests, for southern China, northern China and the whole country</td><td>Both</td><td>China National Influenza Center, collected by <a href="https://github.com/dailypartita/cn_cdc_dashboard">cn_cdc_dashboard</a> and <a href="https://github.com/Kiwi-Orange/china-flu-watch">china-flu-watch</a></td></tr>
+<tr><td>Flu types</td><td>Weekly number of samples with each of the three main types of flu virus: H1N1, H3N2 and B</td><td>Flu</td><td>The same</td></tr>
+<tr><td>COVID-19 tests</td><td>Weekly percentage of positive tests since December 2022, for the whole country</td><td>COVID-19</td><td>China CDC, collected by <a href="https://github.com/dailypartita/cn_cdc_dashboard">cn_cdc_dashboard</a></td></tr>
+</tbody>
+</table></div>
+<p>I leave out all flu data from February 2020 to September 2022. During the pandemic, flu hardly spread at first, and then not in its usual way.</p>
+
+<h3 id="input-data-corrections">Input Data Corrections</h3>
+<p>None are needed for the newest values. Published numbers haven't changed in any of the copies saved since September 2026. In the older data, I found one week with wrong values for southern and northern China, when I compared the collected numbers with the original reports. I replaced them with values in between those of the weeks before and after.</p>
+
+<h3 id="model-inputs">Model inputs</h3>
+<p>A percentage can't go below 0% or above 100%. I therefore don't use a plain logarithm, as for most other countries, but a logit scale:
+<br><em>z<sub>t</sub></em> = ln[ (<em>p<sub>t</sub></em> + 0.5) / (100.5 &minus; <em>p<sub>t</sub></em>) ]
+<br>where <em>p<sub>t</sub></em> is the percentage of positive tests in week <em>t</em>. On this scale, a change from 1% to 2% is large, and one from 41% to 42% is small. The added 0.5 keeps the formula valid for weeks with 0%.</p>
+<div class="table"><table>
+<thead><tr><th>Name</th><th>Description</th><th>Used for</th></tr></thead>
+<tbody>
+<tr><td>Last seven weeks</td><td>Value of the newest week, and of the six weeks before it relative to the newest</td><td>Both</td></tr>
+<tr><td>Distance from the peak</td><td>Newest value relative to the highest of the last 20 weeks</td><td>Both</td></tr>
+<tr><td>Season</td><td>Time of year, as yearly and half-yearly sine and cosine waves. For COVID-19, only the regression uses it, and only the yearly wave</td><td>Both</td></tr>
+<tr><td>Flu types</td><td>Share of H1N1, H3N2 and B among the samples with a known type, and how fast each of them is growing</td><td>Flu</td></tr>
+</tbody>
+</table></div>
+
+<h3 id="models">Models</h3>
+<p>Each forecast is a weighted average of the models below, quantile by quantile. They all predict how far the percentage will move from its newest value, on the logit scale:</p>
+<div class="table"><table>
+<thead><tr><th>Name</th><th>Description</th><th>Weight, flu</th><th>Weight, COVID-19</th></tr></thead>
+<tbody>
+<tr><td>Quantile trees</td><td>Boosted decision trees (LightGBM), trained separately for 7 quantiles. The other 16 are filled in between and beyond them</td><td>50%</td><td>25%</td></tr>
+<tr><td>Neural network</td><td>Two hidden layers of 48 units, trained to predict all quantiles at once. Average of 8 networks with different random starts</td><td>50%</td><td>25%</td></tr>
+<tr><td>Regression</td><td>Ridge regression on the recent level and changes, the distance from the peak and the season. Its range comes from the errors on quarters of a year that were left out of the training</td><td>–</td><td>50%</td></tr>
+</tbody>
+</table></div>
+
+<h3 id="flu-south-and-north">Flu: south and north</h3>
+<p>I don't forecast China's flu directly. Instead, I forecast the south and the north separately, and then combine them. Their flu waves are different: in the north, flu often falls faster after its peak, while the south often has a second wave in summer. In the national value, the two are mixed. In my tests, combining separate forecasts was slightly more accurate than forecasting the national value.</p>
+<p>The national value is the average of both regions, weighted by their number of tests. I therefore use
+<br><em>p</em> = <em>s</em> <em>p</em><sub>S</sub> + (1 &minus; <em>s</em>) <em>p</em><sub>N</sub>
+<br>where <em>p</em><sub>S</sub> and <em>p</em><sub>N</sub> are the percentages in the south and in the north, and <em>s</em> is the south's share of all tests in the last four weeks. Since both are uncertain, I draw 20,000 pairs of values from the two forecasts and calculate <em>p</em> for each of them. The quantiles of these values are the forecast for China.</p>
+<p>One detail matters here. If flu is higher than expected in the south, it is often higher than expected in the north as well. Drawing the two values independently would ignore this, and make the range too narrow. I therefore draw them with a correlation of 0.5, which is what I measured on the errors of past forecasts.</p>
+
+<h3 id="covid-learning-from-flu">COVID-19: learning from flu</h3>
+<p>There are only four years of data for COVID-19, with about six waves. This is very little for decision trees and neural networks. I therefore also train them on China's flu waves, with half the weight. The two illnesses spread differently, but their waves in this kind of data rise and fall in a similar way. In my tests, this helped slightly. The regression only learns from COVID-19.</p>
+
+<h3 id="results-of-my-tests">Results of my tests</h3>
+<p>I replayed past rounds and compared the error with that of a simple forecast, in which the percentage stays the same as in the newest week:</p>
+<div class="table"><table>
+<thead><tr><th></th><th>Flu</th><th>COVID-19</th></tr></thead>
+<tbody>
+<tr><td>Error in the years used to choose the model</td><td>41% lower (October 2016 to January 2020, and October 2023 to December 2025)</td><td>40% lower (2024 and 2025)</td></tr>
+<tr><td>Error in the past year</td><td>47% lower</td><td>45% lower</td></tr>
+<tr><td>Share of weeks within the 80% range, past year</td><td>81%</td><td>77%</td></tr>
+</tbody>
+</table></div>
+<p>I expect somewhat worse results in practice, as with any test on past data. For flu, the past year isn't a fully independent test either: I decided to use the flu types only after seeing that they helped in that year. The COVID-19 model also has a known weakness: from January to April 2026, its error was almost twice that of the simple forecast, because it expected a spring wave that never came.</p>
+
+<h3 id="what-i-tried-without-success">What I tried without success</h3>
+<p>I also tested the ideas below on past weeks. None of them reliably made my forecasts better, so I left them out.</p>
+<div class="table"><table>
+<thead><tr><th>Name</th><th>What I tried</th><th>For</th></tr></thead>
+<tbody>
+<tr><td>Flu-like illness</td><td>Percentage of all patients who have flu-like symptoms</td><td>Flu</td></tr>
+<tr><td>The other region</td><td>Whether flu in the south says something about the next weeks in the north, and the other way round</td><td>Flu</td></tr>
+<tr><td>Hong Kong</td><td>Positive flu tests and hospital admissions</td><td>Flu</td></tr>
+<tr><td>Lunar New Year</td><td>Number of weeks until or since the holiday, when hundreds of millions of people travel</td><td>Flu</td></tr>
+<tr><td>South Korea and Japan</td><td>Their current level and trend of flu</td><td>Flu</td></tr>
+<tr><td>Flu waves elsewhere</td><td>Lab tests from 12 other places, as extra waves for the models to learn from. This mainly helped when there were still few seasons from China</td><td>Flu</td></tr>
+<tr><td>COVID-19 elsewhere</td><td>Waves in the US, Canada and Europe as extra training data, and the current trend there and in Japan</td><td>COVID-19</td></tr>
+<tr><td>COVID-19 variants</td><td>Share of each variant in China. New variants were often listed only after their wave had already peaked</td><td>COVID-19</td></tr>
+</tbody>
+</table></div>
+<p>As in the US, I deliberately <a href="/respiratory-illness-forecasting/united-states/flu/">don&#39;t use</a> Chronos or any other pretrained forecasting model.</p>
+<p>The code is <a href="https://github.com/kawrydav/china-locale-models">on GitHub</a>. The numbers belong to the China CDC and its National Influenza Center. I only use them to calculate my forecasts, and don't republish them.</p>
