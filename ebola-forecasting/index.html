@@ -126,7 +126,7 @@ description: Weekly forecasts for the 2026 Ebola outbreak in the Democratic Repu
 <li><em>P</em> (population): number of people living in the zone</li>
 </ul>
 Ebola spreads with people, so I chose properties that say how likely an infected person is to travel to a zone. This follows the idea of a <em>gravity model</em>, in which places affect each other more, the closer and larger they are. Such models also described the <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5108957/">spread of Ebola in West Africa</a> well. I kept it to three because there is little to learn from: only 68 zones have had their first case since mid-April. With more properties, the model could easily mistake chance for a pattern. I also tried adding a fourth property, one at a time: health facilities, movements of displaced people, refugee sites, and violent events. None of them reliably improved the forecasts. Vaccinations may matter too, but I haven't found numbers for single health zones.
-<br>The exact formula is:
+<br>For now, the exact formula I use is
 <br><em>&lambda;</em> = exp(<em>&beta;</em><sub>0</sub> + <em>&beta;</em><sub>1</sub><em>R</em> + <em>&beta;</em><sub>2</sub><em>M</em> + <em>&beta;</em><sub>3</sub><em>P</em>)
 <br>where the <em>&beta;</em>s are learned from the data, and <em>&lambda;</em> is the expected rate of first cases. The probability of a first case in a given week is then
 <br><em>p</em> = 1 &minus; exp(&minus;<em>&lambda;</em>)</li>
