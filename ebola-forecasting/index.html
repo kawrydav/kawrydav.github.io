@@ -32,7 +32,7 @@ description: Weekly forecasts for the 2026 Ebola outbreak in the Democratic Repu
 <p>I estimate missing cases by 1) applying adjustments learned from past reporting delays and 2) further adjusting the numbers based on a second report, the daily Ebola situation report of the INSP (see <a href="#nowcasting">below</a> for more details).</p>
 
 <h3>Forecasting</h3>
-<p>My model uses <em>random walks</em> to predict future values based on the nowcasted current values. I use random walks because recent rises and falls seem to be a poor guide to what comes next: they rarely lasted in earlier Ebola outbreaks, and with incomplete numbers, some of them aren't even real. A random walk also needs very little data to learn from. I outline this in more detail <a href="#why-random-walks">below</a>.</p>
+<p>My model uses <em>random walks</em> to predict future values based on the nowcasted current values. See further <a href="#why-random-walks">below</a> for the justification.</p>
 
 <h3>Primary input data</h3>
 <div class="table"><table>
@@ -46,7 +46,7 @@ description: Weekly forecasts for the 2026 Ebola outbreak in the Democratic Repu
 </table></div>
 
 <h3 id="nowcasting">Nowcasting in detail</h3>
-<p><strong>1. Correction for reporting delays.</strong> Case counts by week of symptom onset are right-truncated: recent weeks are incomplete, because some cases have not been reported yet. I estimate the final counts with the <a href="https://en.wikipedia.org/wiki/Chain-ladder_method">chain-ladder method</a>. It was developed by insurers to project claims that have been incurred but not yet reported, and is also <a href="https://cran.r-project.org/web/packages/baselinenowcast/vignettes/model_definition.html">used in epidemiology</a> to correct for reporting delays.</p>
+<p><strong>1. Correction for reporting delays.</strong> Case counts by week of symptom onset are right-truncated: recent weeks are incomplete, because some cases have not been reported yet. For example, the count for the province of Ituri for the week ending October 17, 2026, was 42 when first published, but eventually grew to 195. I estimate the final counts with the <a href="https://en.wikipedia.org/wiki/Chain-ladder_method">chain-ladder method</a>. It was originally developed by insurers to project claims that have been incurred but not yet reported, and is also <a href="https://cran.r-project.org/web/packages/baselinenowcast/vignettes/model_definition.html">used in epidemiology</a> to correct for reporting delays.</p>
 <ul>
 <li><strong>Data.</strong> The hub's files contain the current case counts for each location and onset week, together with all previous weekly releases. These successive snapshots show how each count developed over time.</li>
 <li><strong>Exponentially weighted development factors.</strong> The standard chain-ladder method weights all past releases equally (the "volume-weighted average"). It thereby assumes that counts of the same age always grow at the same rate, no matter when. In this outbreak, however, the count growth rate has varied considerably over time. For example, initial counts have grown by anywhere from 2.3x to 4.2x within a week, depending on when they were first released. In my own tests covering June through early October, favoring more recent growth factors tended to give more accurate estimates than weighting all growth factors equally. (On the most recent releases, the comparison was mixed.) I therefore use <em>exponentially decaying weights</em>, halving the weight of a given prior growth rate with each step back in time, and capping the prior weeks at eight. This gives a <strong>development factor</strong> of
@@ -158,6 +158,7 @@ Both factors are based on few cases. To keep a single one from having too much i
 
 <h2>Extra details</h2>
 <h3 id="why-random-walks">Why random walks</h3>
+<p>I use random walks because recent rises and falls seem to be a poor guide to what comes next: they rarely lasted in earlier Ebola outbreaks, and with incomplete numbers, some of them aren't even real. A random walk also needs very little data to learn from.</p>
 <p>I compared random walks with two alternatives:</p>
 <ul>
 <li><strong>Following the trend.</strong> My first model let a recent rise or fall continue, and its forecasts for the coming weeks were much worse. In the outbreaks in West Africa (2014–2015) and in the Kivu region of Congo (2018–2020), only a small part of a recent change carried on into the following weeks.</li>
