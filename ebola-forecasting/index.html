@@ -1,197 +1,77 @@
 ---
 layout: default
 title: Ebola forecasting
-description: Weekly forecasts for the 2026 Ebola outbreak in the Democratic Republic of the Congo
+description: Background on Ebola, and weekly forecasts for the 2026 outbreak in the Democratic Republic of the Congo
 toc: true
 ---
 <h1>Ebola forecasting</h1>
-<p>In 2026, an outbreak of Ebola began in the Democratic Republic of the Congo. The <a href="https://www.cbsnews.com/news/congo-ebola-outbreak-red-cross-workers/">first known infections</a> probably happened in March, and on May 17 the World Health Organization declared a <a href="https://www.who.int/news/item/17-05-2026-epidemic-of-ebola-disease-in-the-democratic-republic-of-the-congo-and-uganda-determined-a-public-health-emergency-of-international-concern">public health emergency of international concern</a>. This particular outbreak is caused by the Bundibugyo virus and is by far the largest so far of this type of Ebola. As of {{ site.data.ebola.date }}, there have been <a href="https://en.wikipedia.org/wiki/2026_Ebola_epidemic">approximately {{ site.data.ebola.cases }} confirmed cases</a> in the country, with a {{ site.data.ebola.fatality_rate }}% fatality rate.</p>
-<p>The <a href="https://github.com/InsightNet-US/BDBV-Modeling-Hub">BDBV Modeling Hub</a> is a joint effort by two US research centers (<a href="https://accidda.org">ACCIDDA</a> and <a href="https://epiengage.org">epiENGAGE</a>), the <a href="https://espkinshasa.net/">Kinshasa School of Public Health</a> and Congo's public health institute, the <a href="https://insp.cd/">INSP</a>, to collect weekly forecasts of confirmed Ebola cases for the current outbreak. I am not sure exactly where the forecasts go or what they are used for. Since the INSP is a partner, they may help to see where cases are likely to rise next, and to plan staff, treatment beds and supplies.</p>
-<p>As of December 31, 2026, 10 teams are <a href="https://github.com/InsightNet-US/BDBV-Modeling-Hub/tree/main/model-output">submitting forecasts</a>, among them teams from Johns Hopkins University, Northeastern University and the London School of Hygiene &amp; Tropical Medicine.</p>
-<p>I plan to take part from the round of January 9, 2027. I haven't submitted anything yet. Here I outline my approach.</p>
+<p>Ebola is a rare but severe illness. People catch it through direct contact with the blood or other body fluids of someone who is sick with it or has died from it. In past outbreaks, <a href="https://www.who.int/news-room/fact-sheets/detail/ebola-disease">between 25% and 90% of patients died</a>, about half of them on average.</p>
+<p>I am working on forecasts for the <a href="/ebola-forecasting/2026-outbreak/">2026 outbreak in the Democratic Republic of the Congo</a>. This page gives some background on the disease itself.</p>
 
-<h2 id="what-the-hub-collects">What the hub collects</h2>
-<p><strong>Main target:</strong> the number of confirmed cases per week, counted by the week in which people first fell ill. Teams can choose which places to cover: the whole country, its 26 provinces, its 519 health zones, or any combination thereof.</p>
-<p>Cases are often reported days or weeks after people first fall ill, so the reported case numbers for recent weeks are incomplete and fairly unreliable. The hub therefore asks for two things:</p>
-<ul>
-<li><strong>Nowcasts:</strong> the <em>true</em> case count for <em>past</em> weeks, once all reports have come in (as opposed to the current incomplete count for those weeks).</li>
-<li><strong>Forecasts:</strong> projected case counts for the current week and the next three.</li>
-</ul>
-<p>Instead of quantiles (like those asked for by the <a href="/respiratory-illness-forecasting/united-states/flu/">CDC's FluSight hub</a>), each team sends 100 sample trajectories for each place. Each trajectory represents a possible course of the outbreak from week to week, and covers both the past weeks (nowcast) and the coming ones (forecast).</p>
-<p><strong>Second target:</strong> the effective reproduction number, which is how many people each infected person infects on average. I don't submit it for now.</p>
-
-<h2 id="how-it-is-scored">How it is scored</h2>
-<p>The hub's documentation doesn't say how forecasts are scored or ranked. For my own tests, I use:</p>
-<ul>
-<li>The weighted interval score (WIS), as in the <a href="/respiratory-illness-forecasting/united-states/flu/">CDC's flu hub</a>. It is better when the forecast is close to what happened and its range is narrow.</li>
-<li>For health zones with few or no cases, how well I predicted the probability of at least one case (because this might be useful in <em>preventing</em> the spread into new areas, although that's just my own view on the matter).</li>
-<li>A comparison with the hub's own simple baseline, separately for the country, the provinces and the health zones.</li>
-</ul>
-
-<h2 id="my-approach">My approach</h2>
-<h3 id="my-approach-nowcasting">Nowcasting</h3>
-<p>I estimate missing cases by 1) applying adjustments learned from past reporting delays and 2) further adjusting the numbers based on a second report, the daily Ebola situation report of the INSP (see <a href="#nowcasting">below</a> for more details).</p>
-
-<h3 id="my-approach-forecasting">Forecasting</h3>
-<p>My model uses <em>random walks</em> to predict future values based on the nowcasted current values. See further <a href="#why-random-walks">below</a> for the justification.</p>
-
-<h3 id="primary-input-data">Primary input data</h3>
+<h2 id="the-disease">The disease</h2>
+<p><strong>Course of the illness.</strong> The <a href="https://www.who.int/news-room/fact-sheets/detail/ebola-disease">first symptoms</a> appear 2 to 21 days after the infection, often suddenly: fever, fatigue, muscle pain, headache and a sore throat. Vomiting and diarrhea follow. Bleeding, which Ebola is known for, is less common than many people think, and can occur later in the illness. Early on, Ebola is hard to tell apart from malaria or typhoid fever, so a case can only be confirmed by a laboratory test.</p>
+<p><strong>More than one virus.</strong> Ebola is caused by a group of related viruses. Six species are known so far, and three of them have caused large outbreaks:</p>
 <div class="table"><table>
-<thead><tr><th>Name</th><th>Description</th><th>Source</th></tr></thead>
+<thead><tr><th>Virus</th><th>First known outbreak</th><th>Largest outbreak</th><th>Approved vaccine and treatment</th></tr></thead>
 <tbody>
-<tr><td>Confirmed cases</td><td>Weekly number of confirmed cases by the week people fell ill, for the country, provinces and health zones. The hub releases new numbers every week and keeps all earlier releases</td><td><a href="https://github.com/InsightNet-US/BDBV-Modeling-Hub/tree/main/target-data">BDBV Modeling Hub</a></td></tr>
-<tr><td>Daily situation reports</td><td>Total of confirmed cases by the day they were reported, and names of newly affected health zones</td><td><a href="https://insp.cd/">INSP</a></td></tr>
-<tr><td>Travel</td><td>Travel times by road, and how many people move from one health zone to another</td><td><a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, <a href="https://www.flowminder.org">Flowminder</a>, both compiled by the <a href="https://github.com/INRB-UMIE/Ebola_DRC_2026">INRB</a></td></tr>
-<tr><td>Population</td><td>Number of people in each health zone</td><td><a href="https://www.worldpop.org">WorldPop</a>, compiled by the <a href="https://github.com/INRB-UMIE/Ebola_DRC_2026">INRB</a></td></tr>
+<tr><td>Ebola virus (also called Zaire virus)</td><td>1976, Yambuku, in today's DR Congo</td><td>West Africa, 2014–2016: <a href="https://www.cdc.gov/ebola/outbreaks/index.html">28,610 cases</a></td><td>Yes</td></tr>
+<tr><td>Sudan virus</td><td>1976, Nzara, in today's South Sudan</td><td>Uganda, 2000–2001: <a href="https://www.cdc.gov/ebola/outbreaks/index.html">425 cases</a></td><td>No</td></tr>
+<tr><td>Bundibugyo virus</td><td><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2581435/">2007, Bundibugyo</a>, in Uganda</td><td>DR Congo, 2026: <a href="https://en.wikipedia.org/wiki/2026_Ebola_epidemic">approximately {{ site.data.ebola.cases }} confirmed cases</a> as of {{ site.data.ebola.date }}</td><td>No</td></tr>
 </tbody>
 </table></div>
+<p><strong>The virus can outlast the illness.</strong> In some survivors, it <a href="https://www.who.int/news-room/fact-sheets/detail/ebola-disease">persists for months</a> in places that the immune system hardly reaches, such as the eyes, the brain and the testicles. In rare cases, this can start a new outbreak. In 2021, people in Guinea fell ill with a virus that <a href="https://www.nature.com/articles/s41586-021-03901-9">came from the previous outbreak</a>, which had ended five years earlier, and not from an animal.</p>
 
-<h3 id="nowcasting">Nowcasting in detail</h3>
-<p><strong>1. Correction for reporting delays.</strong> Case counts by week of symptom onset are right-truncated: recent weeks are incomplete, because some cases have not been reported yet. For example, the count for the province of Ituri for the week ending October 17, 2026, was 42 when first published, but eventually grew to 195. I estimate the final counts with the <a href="https://en.wikipedia.org/wiki/Chain-ladder_method">chain-ladder method</a>. It was originally developed by insurers to project claims that have been incurred but not yet reported, and is also <a href="https://cran.r-project.org/web/packages/baselinenowcast/vignettes/model_definition.html">used in epidemiology</a> to correct for reporting delays.</p>
-<ul>
-<li><strong>Data.</strong> The hub's files contain the current case counts for each location and onset week, together with all previous weekly releases. These successive snapshots show how each count developed over time.</li>
-<li><strong>Exponentially weighted development factors.</strong> The standard chain-ladder method weights all past releases equally (the "volume-weighted average"). It thereby assumes that counts of the same age always grow at the same rate, no matter when. In this outbreak, however, the count growth rate has varied considerably over time. For example, initial counts have grown by anywhere from 2.3x to 4.2x within a week, depending on when they were first released. In my own tests covering June through early October, favoring more recent growth factors tended to give more accurate estimates than weighting all growth factors equally. (On the most recent releases, the comparison was mixed.) I therefore use <em>exponentially decaying weights</em>, halving the weight of a given prior growth rate with each step back in time, and capping the prior weeks at eight. This gives a <strong>development factor</strong> of
-<br><em>f</em>(<em>a</em>) = &sum;<sub><em>i</em></sub> 2<sup>&minus;<em>i</em></sup> <em>C<sub>i</sub></em>(<em>a</em>) / &sum;<sub><em>i</em></sub> 2<sup>&minus;<em>i</em></sup> <em>C<sub>i</sub></em>(<em>a</em> &minus; 1)
-<br>where <em>a</em> is the age of an onset week, from 1 to 10 weeks (the newest completed week has age 0), and <em>i</em> is the number of steps back in time (0 for the most recent pair of consecutive releases, up to 7). <em>C<sub>i</sub></em>(<em>a</em>) is the count in the later release of pair <em>i</em> for the week that had reached age <em>a</em>, and <em>C<sub>i</sub></em>(<em>a</em> &minus; 1) is the count for the same week in the earlier release.</li>
-<li><strong>Estimated completeness.</strong> The estimated proportion of cases already reported for a week of age <em>a</em> is the inverse of the product of all remaining development factors:
-<br><em>p</em>(<em>a</em>) = 1 / [<em>f</em>(<em>a</em> + 1) &times; &hellip; &times; <em>f</em>(10)]
-<br>Dividing the current count by <em>p</em>(<em>a</em>) gives an initial estimate of the eventual final count.</li>
-<li><strong>Credibility weighting.</strong> In provinces with few cases, the development factors are mostly determined by chance. Insurers have the same problem with small groups of customers, and solve it with <a href="https://en.wikipedia.org/wiki/Credibility_theory">credibility theory</a>: each group's rate is a weighted average of its own rate and that of all groups combined. The more data a group has, the more weight its own rate gets. I apply this by adding 40 fictitious cases to each province, and letting these grow at whatever is the national rate. In small provinces, these fictitious cases outweigh the real cases, so the calculated rate gets pulled strongly toward the national rate. In large provinces, the province's own cases outweigh the fictitious ones, so the national rate has less impact on the final calculated rate. For example, in the release of December 27, 2026, the national rate accounted for 94% of the first-week factor in Tshopo, but only 27% in Nord-Kivu.</li>
-</ul>
-<p>For the release of December 27, 2026, the estimated completeness was:</p>
+<h2 id="how-it-spreads">How it spreads</h2>
+<p>Most outbreaks probably begin with an animal. After that, the virus spreads from person to person:</p>
+<ol>
+<li><strong>From animals to people.</strong> People can get infected through close contact with infected animals, such as bats, apes, monkeys or forest antelopes. Fruit bats are thought to be the natural host, because <a href="https://www.nature.com/articles/438575a">signs of infection</a> were found in three species of them, but this hasn't been proven.</li>
+<li><strong>Between people.</strong> The virus is passed on through direct contact with blood or other body fluids, or with objects contaminated by them. Unlike with flu, infected people <a href="https://www.who.int/news-room/fact-sheets/detail/ebola-disease">can't infect others before they have symptoms</a>.</li>
+<li><strong>In hospitals and at funerals.</strong> Nurses and doctors are often infected by their patients. The bodies of people who died from Ebola are still infectious, so funerals at which mourners touch the body can spread it further.</li>
+</ol>
+<p>A <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4373532/">study in Guinea</a> shows how much each of these places can matter. In March 2014, each patient infected 2.3 other people on average (not counting patients who were health-care workers): 1.4 in the community, 0.4 in hospitals, and 0.5 at funerals. Once infection control had begun in April, infections in hospitals and at funerals almost stopped. What remained was mostly spread within families.</p>
+<p>This matters for forecasting, because cases come in clusters. In West Africa, a <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5338479/">study of cases outside of hospitals</a> estimated that <em>superspreaders</em>, people who infect unusually many others, caused about 61% of infections, and that half of all infections happened within about 2.5 km. The numbers for a single place can therefore change quickly, while those for a whole country are steadier.</p>
+
+<h2 id="what-drives-outbreaks">What drives outbreaks</h2>
+<p>Some outbreaks end after a few dozen cases, while others reach thousands. These are the main factors I found in the literature:</p>
 <div class="table"><table>
-<thead><tr><th>Onset week</th><th>Country</th><th>Ituri</th><th>Nord-Kivu</th></tr></thead>
+<thead><tr><th>Factor</th><th>Effect</th></tr></thead>
 <tbody>
-<tr><td>Newest week</td><td>21%</td><td>32%</td><td>15%</td></tr>
-<tr><td>One week earlier</td><td>69%</td><td>82%</td><td>58%</td></tr>
-<tr><td>Two weeks earlier</td><td>87%</td><td>95%</td><td>78%</td></tr>
+<tr><td>Isolation and safe burials</td><td>Patients who are isolated early infect fewer people. In Sierra Leone, Ebola spread <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4843458/">65% less</a> once nearly all patients were isolated and nearly all burials were safe</td></tr>
+<tr><td>Contact tracing</td><td>People who had contact with a patient are <a href="https://www.who.int/news-room/fact-sheets/detail/ebola-disease">monitored for 21 days</a>, so that they can be isolated as soon as they fall ill</td></tr>
+<tr><td>Travel</td><td>The virus reaches new places with infected people. In West Africa, <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5108957/">distance, population density and border closures</a> explained its path best</td></tr>
+<tr><td>Conflict</td><td>In the east of the DR Congo, violence against health-care workers and treatment centers <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6883813/">delayed isolation and vaccination</a> during the outbreak of 2018–2020. According to a model, this made cases rise again after they had begun to fall</td></tr>
+<tr><td>Trust</td><td>In a <a href="https://doi.org/10.1016/S1473-3099(19)30063-5">survey in Beni and Butembo</a> in 2018, one in four people believed that the outbreak wasn't real. Those with little trust in the authorities were less likely to accept a vaccine or to seek medical care</td></tr>
 </tbody>
 </table></div>
-<p>Ituri and Nord-Kivu are the two provinces with the most cases. For example, a count of 58 cases in Nord-Kivu at an estimated completeness of 58% corresponds to an expected final count of about 100.</p>
-<p><strong>2. Smoothing.</strong> The standard chain-ladder method stops here: it divides the current count by its completeness, and takes the result as the final count. This works well for weeks that are nearly complete, but becomes unreliable when completeness is low, because even small errors in the estimated completeness can cause large swings in the estimated final case counts. For example, 60 reported cases imply a final count of 400 at a completeness of 15%, but only 300 at 20%. I therefore don't take the estimated final counts from the prior step at face value, but correct them using the estimated final counts of the weeks around them. This is known as <em>temporal smoothing</em>, and is an <a href="https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1007735">established technique</a> in disease nowcasting.</p>
-<ul>
-<li><strong>Local level model.</strong> At the start of this outbreak, case counts rose very quickly: in May 2026, the national count went from 10 to 202 cases per week within four weeks. Since August, however, I have observed that case counts mostly change gradually from one week to the next. Until late November, the national count typically changed by about 7% per week, and never by more than 22%. In this phase, a larger jump in the estimated final counts (the reported counts divided by their completeness) can therefore have two causes: a real change in cases, or an error in the estimate. How much I attribute to each depends on two quantities: how much cases usually change from week to week, and how uncertain the estimate is. The more uncertain it is, the more of the jump I treat as error, and the more strongly I pull the estimate toward the neighboring weeks. The standard way to do this is a <em>local level model</em>. It makes two assumptions: each estimated final count is the true level of cases plus an error, and the level of each week is that of the week before plus a small random change. I want to emphasize here that this is a purely <em>numerical</em> observation of the data thus far, not something grounded in any sort of domain knowledge or physical reality of how Ebola spreads in practice. On a log scale, the two assumptions are:
-<br><em>y<sub>t</sub></em> = <em>x<sub>t</sub></em> + <em>&epsilon;<sub>t</sub></em>, with <em>&epsilon;<sub>t</sub></em> ~ N(0, <em>v<sub>t</sub></em>)
-<br><em>x<sub>t</sub></em> = <em>x</em><sub><em>t</em>&minus;1</sub> + <em>&eta;<sub>t</sub></em>, with <em>&eta;<sub>t</sub></em> ~ N(0, <em>&sigma;</em><sup>2</sup>)
-<br>where <em>y<sub>t</sub></em> is the logarithm of the estimated final count for onset week <em>t</em>, and <em>x<sub>t</sub></em> is the logarithm of the true level. The variance <em>v<sub>t</sub></em> is larger for weeks with few cases or uncertain completeness, so these weeks count less. The usual weekly change <em>&sigma;</em> is estimated from the last 16 weeks that are nearly complete. If the outbreak became more turbulent again, <em>&sigma;</em> would grow, and the model would allow larger jumps, though with a delay (see <a href="#surge">below</a> for how far it falls behind in a surge). Solving these equations for the last ten weeks together gives the most plausible level for each week, given the estimated final counts of these weeks (except the newest one, see below). This is known as <a href="https://en.wikipedia.org/wiki/Kalman_filter">Kalman smoothing</a>. These levels are the corrected estimates I was looking for, and everything that follows builds on them: the level of a week tells me how many cases to expect in it, and therefore how many are probably still missing. The newest level is also the starting point of the forecast.</li>
-<li><strong>Newest week.</strong> I leave the count of the newest week out of the above local level estimate, since its completeness is low and changes a lot between releases. Its level then follows from the weeks before. I simulate its final count from this level alone, with the cases already reported as a minimum. My tests support this choice: on the releases since mid-November, leaving the newest count out made the results more accurate. With it, the error would have been 2% to 8% higher.</li>
-<li><strong>Simulating the missing cases.</strong> The true level and the number of missing cases are uncertain, so I don't calculate a single final count. Instead, I run 1,000 simulations. Each one draws a possible level for every week, and from it a possible number of missing cases, which I add to those already reported (the newest week is handled as described above). The result is 1,000 possible final counts for each week, and their spread shows how uncertain the estimate is. (Note: Adding expected missing cases, rather than scaling up the reported ones, is also the idea behind the <a href="https://en.wikipedia.org/wiki/Bornhuetter%E2%80%93Ferguson_method">Bornhuetter–Ferguson method</a>, which insurers use for recent years with few reported claims.)</li>
-</ul>
-<p><strong>3. Comparison with the daily situation reports.</strong> Steps 1 and 2 assume that case counts are uploaded to the hub at a roughly constant rate over time. This may not always be the case. If the data is uploaded late, this looks like a fall in cases.</p>
-<p>This probably happened in the release of November 15, 2026. It contained only 287 more cases than the release before, which is unusual given that the releases just before and after it added 461 and 650, respectively. The high number in the following release suggests that cases hadn't really fallen, but that some of them were uploaded a week late.</p>
-<p>To help detect this, I rely on a second data source: the INSP's own daily situation reports. The INSP is the national public health institute of the DR Congo, and its reports list the total number of confirmed cases so far. These reports count cases by the day they were reported and don't depend on the hub's releases. In mid-November, for example, they showed no comparable drop, which further supports my theory that the hub itself was simply late in getting the data.</p>
-<p>(Note: These reports can't replace the hub's data. The hub asks for the number of people who <em>fell ill</em> in a given week, while the totals in the reports only show how many cases were <em>reported</em> by a given day. Someone reported today may have fallen ill last week or a month ago, and the totals don't say which. The reports are therefore a good indicator of whether cases are rising or falling overall, but not of how many people fell ill in which week. I use them only to check and adjust the results of steps 1 and 2.)</p>
-<ul>
-<li><strong>Level suggested by the reports.</strong> I compare the number of cases reported per week over the last three weeks with that over the eight weeks before, and apply the same change to my own estimates:
-<br><em>L</em> = <em>C</em> &times; <em>R</em><sub>3</sub> / <em>R</em><sub>8</sub>
-<br>where <em>R</em><sub>3</sub> and <em>R</em><sub>8</sub> are the average numbers of cases reported per week in those two periods, and <em>C</em> is the average estimated final count of the eight onset weeks before the newest three. <em>L</em> is then the level that the reports suggest for the newest three weeks.</li>
-<li><strong>Moving halfway.</strong> I move my estimates for the newest three weeks halfway toward <em>L</em>, on a log scale, and never by more than 40% up or 30% down. The forecasts move by the same factor. Halfway is a compromise: in my tests, ignoring the reports gave larger errors on the hub's recent releases, while following them fully gave larger errors on earlier weeks.</li>
-<li><strong>Separate comparisons.</strong> The reports also give totals for individual provinces. I therefore make this comparison three times: for the whole country, for Ituri, and for Nord-Kivu, each with its own totals from the reports. The other provinces have too few cases for a comparison of their own, so their estimates are moved by the same factor as the country's.</li>
-</ul>
-<p><strong>4. From provinces to health zones.</strong> Steps 1 to 3 give estimates for the country and each province. The hub also asks for health zones, and publishes the reported cases for each of them. Most zones, however, have too few cases to estimate their own development factors. I therefore only estimate how many cases are missing in the whole province, and then distribute those among its zones. For example, if 100 cases are missing in Nord-Kivu, and a zone had 20% of the province's recent cases, it gets about 20 of them.</p>
-<ul>
-<li><strong>Share of each zone.</strong> I assume that the missing cases are spread across the zones like the reported cases of the last six weeks.</li>
-<li><strong>Uncertainty.</strong> These shares are themselves uncertain, especially in provinces with few cases. In each of the 1,000 simulations from step 2, I therefore draw slightly different shares from a <a href="https://en.wikipedia.org/wiki/Dirichlet_distribution">Dirichlet distribution</a>. It is the standard choice for this, because the drawn shares always add up to 100%, and vary less the more cases they are based on. For example, for a zone with 20% of its province's cases, 80% of the drawn shares are between 13% and 27% if the province had 100 cases in the last six weeks, but between 18% and 22% if it had 1,000. I count each case only half, because Ebola cases often come in clusters and therefore say less about the true shares.</li>
-</ul>
-<p><strong>Not yet tested on live data.</strong> All tests described above were made on past weeks. As of the time of writing (January 1, 2027), I have not been able to test this approach on <em>live</em> data, and it remains to be seen how it performs in the coming months.</p>
+<p>An outbreak can be <a href="https://www.who.int/news/item/21-11-2014-who-declares-end-of-ebola-outbreak-in-the-democratic-republic-of-congo">declared over</a> after 42 days without a new case. This is twice the longest time it usually takes to fall ill after an infection.</p>
 
-<h3 id="forecasting">Forecasting in detail</h3>
-<p>The hub asks for forecasts of the current week and the three weeks after it. To make them, I continue the 1,000 simulations from the nowcasting part into the future. How I do this depends on how many cases a location has had so far. For the release of December 27, 2026, the locations were divided as follows:</p>
-<div class="table"><table>
-<thead><tr><th>Location</th><th>Number</th><th>Forecast method</th></tr></thead>
-<tbody>
-<tr><td>Country, and provinces with recent cases</td><td>1 + 5</td><td>Random walk</td></tr>
-<tr><td>Health zones with recent cases</td><td>55</td><td>Share of their province's forecast</td></tr>
-<tr><td>Health zones without any cases so far</td><td>108</td><td>Probability of a first case</td></tr>
-<tr><td>Health zones without cases for ten weeks or more</td><td>14</td><td>Probability that cases return</td></tr>
-</tbody>
-</table></div>
-<p>I only include health zones in provinces that have already been affected. The methods don't depend on each other, with one exception: the forecast for health zones with recent cases builds on that for their province.</p>
-
-<p><strong>Country, and provinces with recent cases.</strong> The nowcast gives an estimated level of cases for the newest completed week. The simplest forecast would be to assume that this level stays exactly the same. However, this would only give a single number, such as 500 cases for next week, without showing that 450 or 550 cases are also quite possible. In each simulation, I therefore let the level change randomly from week to week, by about as much as it usually did in the past.</p>
+<h2 id="prevention-and-treatment">Prevention and treatment</h2>
 <ul>
-<li><strong>Random walk without drift.</strong> This is the second equation of the local level model from nowcasting step 2, simply continued into the future:
-<br><em>x</em><sub><em>T</em>+<em>h</em></sub> = <em>x</em><sub><em>T</em>+<em>h</em>&minus;1</sub> + <em>&eta;</em>, with <em>&eta;</em> ~ N(0, <em>&sigma;</em><sup>2</sup>)
-<br>where <em>x<sub>T</sub></em> is the logarithm of the level in the newest completed week <em>T</em>, <em>h</em> is the number of weeks ahead, from 1 to 4, and <em>&sigma;</em> is the usual weekly change. "Without drift" means that a rise is as likely as a fall. The middle of the forecast therefore stays flat, while its range gets wider with every week. For example, at a level of 500 and a usual weekly change of 8%, 80% of the simulated levels are between about 450 and 555 after one week, and between about 405 and 615 after four weeks. I explain <a href="#why-random-walks">below</a> why I don't let recent rises or falls continue.</li>
-<li><strong>From levels to case counts.</strong> Even if the level were known exactly, the number of cases in a given week would still vary by chance. Each simulation therefore draws its case counts from a <a href="https://en.wikipedia.org/wiki/Negative_binomial_distribution">negative binomial distribution</a> around its level. This is a common choice for case counts, because they usually vary more than pure chance would suggest.</li>
+<li><strong>Vaccine.</strong> In a <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5364328/">trial in Guinea</a>, the people around each new patient were offered the vaccine Ervebo, in some groups immediately and in others three weeks later. From the tenth day on, there were no cases among those vaccinated immediately, and 16 in the groups that had to wait. This approach is called <em>ring vaccination</em>.</li>
+<li><strong>Antibodies.</strong> In a <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10680050/">trial in the DR Congo</a>, about 35% of patients died with one of two new antibody drugs, compared with about 50% with an older one. Fluids and treatment of the symptoms also improve the chance of survival.</li>
+<li><strong>The current outbreak.</strong> This vaccine and these drugs were made for the Ebola virus. For the Bundibugyo virus, <a href="https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON632">nothing was approved</a> as of December 2026. Several vaccines and drugs are being tested in the outbreak itself, including <a href="https://www.afro.who.int/countries/democratic-republic-of-congo/news/ebola-vaccine-trial-bolsters-democratic-republic-congo-outbreak-response">whether Ervebo also protects against this virus</a>.</li>
 </ul>
 
-<p><strong>Health zones with recent cases.</strong> Most zones have too few cases for a random walk of their own. As in nowcasting step 4, I therefore distribute the future cases of a province among its zones, based on where its cases of the last six weeks were. Each simulation uses the same shares for the missing and the future cases. For example, if a simulation expects 400 cases in Nord-Kivu next week, and a zone's share is 20%, it gets about 80 of them.</p>
-
-<p><strong>Health zones without any cases so far.</strong> These zones have no level that could be continued. The question is rather whether they will have a first case at all. For each zone, I therefore estimate the probability of a first case in a given week.</p>
+<h2 id="history">A short history</h2>
 <ul>
-<li><strong>Poisson regression.</strong> I look back at every week of the outbreak, and at which zones had their first case in it. From this, a <a href="https://en.wikipedia.org/wiki/Poisson_regression">Poisson regression</a> learns how the risk depends on three properties of a zone, each on a log scale:
-<ul>
-<li><em>R</em> (roads): current cases in all other zones, weighted by travel time by road</li>
-<li><em>M</em> (movement): current cases in all other zones, weighted by how many people move from there to this zone</li>
-<li><em>P</em> (population): number of people living in the zone</li>
+<li><strong>Two outbreaks at once.</strong> Ebola was first noticed in 1976, in <a href="https://www.who.int/news-room/fact-sheets/detail/ebola-disease">two places at the same time</a>: Nzara and Yambuku. They turned out to be caused by two different viruses. In and around Yambuku, <a href="https://www.cdc.gov/ebola/outbreaks/index.html">280 of 318 patients died</a>. The virus had spread there through contaminated needles at the local hospital, among other ways.</li>
+<li><strong>The first samples.</strong> The Congolese doctor Jean-Jacques Muyembe was sent to Yambuku to investigate, and <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6249701/">took blood samples with his bare hands</a>. He later said: “If I had not washed my hands, I would have died.” He also took a sick nun to Kinshasa. Her blood was flown to Antwerp <a href="https://www.itg.be/en/health-stories/impact-stories/the-discovery-of-and-research-on-the-ebola-virus">in a thermos bottle</a>, and the virus was found in it. In 1998, he became director of Congo's biomedical research institute, the INRB, which compiled some of the data I use.</li>
+<li><strong>The name.</strong> The researchers didn't want to name the virus after Yambuku, so as not to stigmatize the village. They <a href="https://www.livescience.com/48234-how-ebola-got-its-name.html">chose a river</a> instead: on their map, the Ebola was the closest one. The map was inaccurate, and it later turned out that another river was closer.</li>
+<li><strong>The largest outbreaks.</strong> For almost 40 years, no outbreak had more than a few hundred cases. The one in West Africa from 2014 to 2016 then had <a href="https://www.cdc.gov/ebola/outbreaks/index.html">28,610 cases and 11,308 deaths</a>, mainly in Guinea, Liberia and Sierra Leone. An outbreak in the east of the DR Congo from 2018 to 2020 had <a href="https://www.who.int/emergencies/situations/Ebola-2019-drc-">3,481 cases</a>. The current one is already the second largest.</li>
 </ul>
-Ebola spreads with people, so I chose properties that say how likely an infected person is to travel to a zone. This follows the idea of a <em>gravity model</em>, in which places affect each other more, the closer and larger they are. Such models also described the <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5108957/">spread of Ebola in West Africa</a> well. I kept it to three because there is little to learn from: only 68 zones have had their first case since mid-April. With more properties, the model could easily mistake chance for a pattern. I also tried adding a fourth property, one at a time: health facilities, movements of displaced people, refugee sites, and violent events. None of them reliably improved the forecasts. Vaccinations may matter too, but I haven't found numbers for single health zones.
-<br>For now, the exact formula I use is
-<br><em>&lambda;</em> = exp(<em>&beta;</em><sub>0</sub> + <em>&beta;</em><sub>1</sub><em>R</em> + <em>&beta;</em><sub>2</sub><em>M</em> + <em>&beta;</em><sub>3</sub><em>P</em>)
-<br>where the <em>&beta;</em>s are learned from the data, and <em>&lambda;</em> is the expected rate of first cases. The probability of a first case in a given week is then
-<br><em>p</em> = 1 &minus; exp(&minus;<em>&lambda;</em>)</li>
-<li><strong>Two corrections.</strong> The regression treats all phases of the outbreak and all provinces alike, although they differ a lot. Before calculating <em>p</em>, I therefore multiply <em>&lambda;</em> by two correction factors:
-<ul>
-<li><em>F</em> (frequency): new zones are affected much less often now than at the start. Between mid-April and mid-June 2026, 36 zones had their first case, but only 3 are known so far for the ten weeks up to December 26. <em>F</em> is the number of first cases that really occurred, divided by the number the regression expected. Recent weeks count most, with the weight halving every three weeks. For the release of December 27, <em>F</em> was 0.26, so the risk was only about a quarter of what the regression alone suggests.</li>
-<li><em>G</em> (geography): some provinces have had far fewer first cases than their travel connections suggest. <em>G</em> makes the same comparison for each province, over the whole outbreak. In Sud-Kivu, for example, the regression expected about 14 zones to have a first case by now, but only one did. This gives a <em>G</em> of 0.18.</li>
+
+<h2 id="my-forecasts">My forecasts</h2>
+<p>So far, I only make forecasts for the current outbreak. Its page describes the hub that collects the forecasts, and my own approach.</p>
+<ul class="posts">
+<li><a href="/ebola-forecasting/2026-outbreak/">The 2026 outbreak in the DR Congo</a></li>
 </ul>
-Both factors are based on few cases. To keep a single one from having too much influence, I add a small number to both sides of the division: 1 for <em>F</em>, and 2 for <em>G</em>. For Sud-Kivu, this means (1 + 2) / (14.3 + 2) = 0.18, instead of 1 / 14.3 = 0.07.
-<br>Such corrections carry a risk of overfitting, meaning that they fit the past well but don't help with new data. I limit this risk in two ways. First, each factor is a single ratio, calculated only from the data known at the time of the forecast, and the added numbers keep it close to 1 unless there is clear evidence for a correction. Second, I tested both on past weeks that the model had not seen. <em>F</em> made the forecasts more accurate in all 25 weeks from June to November. <em>G</em> made almost no difference overall. I still use it, because without it, the forecasts for Sud-Kivu were clearly too high.</li>
-<li><strong>Zones named in the daily reports.</strong> Sometimes, the INSP's reports already name a zone as affected before it has any cases in the hub's data. I assume that such a zone is really affected with a probability of 80% when it is first named, and lower this the longer the hub doesn't show any cases there. The 80% is my own choice, but it seems plausible: in my tests on releases from October and November 2026, five of six such zones later appeared in the hub's data.</li>
-<li><strong>Number of cases.</strong> If a simulation produces a first case, the zone then follows the first weeks of another zone, drawn at random from those affected earlier.</li>
-</ul>
-<p>For the release of December 27, 2026, the resulting probabilities of a first case within the forecast period ranged from less than 0.1% to about 10%, not counting the zones named in the reports. In my tests, these probabilities ranked the zones well. They were clearly too high until autumn, when new zones became rarer and the model was slow to follow, but close to what happened in November.</p>
-
-<p><strong>Health zones without cases for ten weeks or more.</strong> Here, the question is whether cases will return. I use the same kind of regression as for zones without any cases so far, but with two other properties: how long the zone has been without cases, and the current cases in other zones, weighted by travel time by road. It learns from all zones that had no cases for at least four weeks, and from whether cases returned afterwards. For provinces that only have such zones left, I add up the simulations of their zones.</p>
-
-<p><strong>Selecting 100 simulations.</strong> The hub accepts 100 simulations for each location. Once all forecasts are made, I sort the simulations of each location by their total number of cases, and pick 100 at regular intervals, from the lowest to the highest. This way, they cover the same range as the full set.</p>
-
-<h2 id="first-prediction">My first prediction</h2>
-<p>I made my first prediction on January 1, 2027. The maps show how many confirmed cases I expect among people who fall ill between December 27, 2026, and January 23, 2027.</p>
-<p>The quality of these projections will only become clear after the case counts are finalized in the coming weeks.</p>
-<figure>
-<a href="/assets/ebola/first-provinces.png"><img src="/assets/ebola/first-provinces.png" width="1650" height="1740" alt="Map of DR Congo with the cases expected in each province from December 27, 2026, to January 23, 2027: Nord-Kivu 1,460, Ituri 560, Haut-Uele 89, Tshopo 26, Nord-Ubangi 7, and 2,050 in the whole country"></a>
-</figure>
-<figure>
-<a href="/assets/ebola/first-health-zones.png"><img src="/assets/ebola/first-health-zones.png" width="2220" height="2306" alt="Map of the health zones with most of the cases expected from December 27, 2026, to January 23, 2027, led by Beni with 590, Mutwanga with 210, and Oicha with 170"></a>
-</figure>
-
-<h2 id="extra-details">Extra details</h2>
-<h3 id="why-random-walks">Why random walks</h3>
-<p>I use random walks because recent rises and falls seem to be a poor guide to what comes next: they rarely lasted in earlier Ebola outbreaks, and with incomplete numbers, some of them aren't even real. A random walk also needs very little data to learn from.</p>
-<p>I compared random walks with two alternatives:</p>
-<ul>
-<li><strong>Following the trend.</strong> My first model let a recent rise or fall continue, and its forecasts for the coming weeks were much worse. In the outbreaks in West Africa (2014–2015) and in the Kivu region of Congo (2018–2020), only a small part of a recent change carried on into the following weeks.</li>
-<li><strong>Decision trees and neural networks</strong>, which I use for my <a href="/respiratory-illness-forecasting/">respiratory illness forecasts</a>. I trained them on this outbreak and the two earlier ones. They did better on the weeks from July to September, but clearly worse on the most recent ones, where they expected too few cases. There may simply be too little data for them to learn from.</li>
-</ul>
-<p>The effectiveness of random walks over other models is probably grounded in some concrete properties of how Ebola actually spreads. A <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4322058">study of the West African outbreak</a> found that local growth tends to slow down early, and suggests possible reasons: the disease spreads mostly within close groups, people change their behavior, and control measures take effect. I can't say yet which of these matter here.</p>
-<p id="surge">The weak spot of a random walk is that it lags behind when cases rise or fall for a long time. To see by how much, I simulated a surge: the outbreak runs as it really did until late November 2026, and then cases double within four weeks, as they did in June. While cases were rising, my forecasts for the coming weeks were about 40% too low, and their 80% ranges contained the true number only about 15% of the time. The estimate for the newest completed week was about 25% too low, but those for the weeks before it were nearly right. Once the rise ended, the model caught up within one to two weeks.</p>
-
-<h3 id="what-i-tried-without-success">What I tried without success</h3>
-<p>I also tested the ideas below on past weeks. None of them reliably made my forecasts better, so I left them out.</p>
-<div class="table"><table>
-<thead><tr><th>Name</th><th>What I tried</th></tr></thead>
-<tbody>
-<tr><td>Trees and neural networks</td><td>Predicting the coming weeks with boosted decision trees (LightGBM), a small neural network, or an average of both with the random walk</td></tr>
-<tr><td>Trends</td><td>Letting a recent rise or fall continue. I also tested this on the outbreaks in West Africa (2014–2015) and in the Kivu region of Congo (2018–2020)</td></tr>
-<tr><td>Weather</td><td>Temperature, rain and humidity</td></tr>
-<tr><td>Travel between affected zones</td><td>Whether connections between zones tell how cases will be divided among them. Travel only helped for zones without cases so far</td></tr>
-<tr><td>More clues for first cases</td><td>Health facilities (<a href="https://doi.org/10.7916/f1ft-y872">GRID3</a>), movements of displaced people (<a href="https://dtm.iom.int/">IOM</a>), refugee sites (<a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>), and violent events (<a href="https://ucdp.uu.se/">UCDP</a>)</td></tr>
-<tr><td>Local differences</td><td>A separate learned effect for each province and health zone</td></tr>
-<tr><td>Other clues in the daily reports</td><td>Deaths outside treatment centers, safe burials, and how many contacts of patients are being followed</td></tr>
-</tbody>
-</table></div>
-
-<p>The code is <a href="https://github.com/kawrydav/ebola-locale-models">on GitHub</a>.</p>
-
-<h3 id="data-credits">Data credits</h3>
-<p>Surveillance data: Institut National de Santé Publique (INSP) and the Incident Management Support Team (IMST), Democratic Republic of the Congo. Processed by the Atlantic Coast Center for Infectious Disease Dynamics and Analytics (ACCIDDA) and the Kinshasa School of Public Health, University of Kinshasa, and distributed through the BDBV Modeling Hub (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).</p>
-<p>This is an independent project, not official public health advice.</p>
 
 <h2 id="interesting-papers">Interesting papers</h2>
+<p>Papers on forecasting Ebola are on the <a href="/ebola-forecasting/2026-outbreak/#interesting-papers">page on the 2026 outbreak</a>.</p>
 <ul>
-<li>S. F. McGough, M. A. Johansson, M. Lipsitch, and N. A. Menzies. <a href="https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1007735">Nowcasting by Bayesian Smoothing: A flexible, generalizable model for real-time epidemic tracking</a>. <em>PLOS Computational Biology</em>, 16(4), 2020. Estimates the complete case counts of recent weeks while reports are still coming in, tested on dengue and flu-like illness.</li>
-<li>A. M. Kramer, J. T. Pulliam, L. W. Alexander, A. W. Park, P. Rohani, and J. M. Drake. <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5108957/">Spatial spread of the West Africa Ebola epidemic</a>. <em>Royal Society Open Science</em>, 2016. Compares models of how Ebola spread from place to place. The best one used distance, population density and border closures.</li>
-<li>G. Chowell, C. Viboud, J. M. Hyman, and L. Simonsen. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4322058">The Western Africa Ebola Virus Disease Epidemic Exhibits Both Global Exponential and Local Polynomial Growth Rates</a>. <em>PLOS Currents: Outbreaks</em>, 2015. Finds that Ebola cases grew roughly exponentially in whole countries, but more slowly within districts.</li>
+<li>A. K. Keita, F. R. Koundouno, M. Faye, et al. <a href="https://www.nature.com/articles/s41586-021-03901-9">Resurgence of Ebola virus in 2021 in Guinea suggests a new paradigm for outbreaks</a>. <em>Nature</em>, 597, 2021. Shows that the virus came from the previous outbreak, probably from a person who had carried it for years.</li>
+<li>M. S. Y. Lau, B. D. Dalziel, S. Funk, et al. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5338479/">Spatial and temporal dynamics of superspreading events in the 2014–2015 West Africa Ebola epidemic</a>. <em>Proceedings of the National Academy of Sciences</em>, 114(9), 2017. Estimates how many people each patient infected, and over what distance.</li>
+<li>C. R. Wells, A. Pandey, M. L. Ndeffo Mbah, et al. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6883813/">The exacerbation of Ebola outbreaks by conflict in the Democratic Republic of the Congo</a>. <em>Proceedings of the National Academy of Sciences</em>, 116(48), 2019. Combines a timeline of attacks with a model of how Ebola spreads.</li>
+<li>A. M. Henao-Restrepo, A. Camacho, I. M. Longini, et al. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5364328/">Efficacy and effectiveness of an rVSV-vectored vaccine in preventing Ebola virus disease</a>. <em>The Lancet</em>, 389, 2017. The vaccine trial in Guinea described above.</li>
+<li>S. Mulangu, L. E. Dodd, R. T. Davey, et al. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10680050/">A Randomized, Controlled Trial of Ebola Virus Disease Therapeutics</a>. <em>New England Journal of Medicine</em>, 381(24), 2019. The trial of antibody drugs described above.</li>
 </ul>
