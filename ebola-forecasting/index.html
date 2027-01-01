@@ -107,7 +107,7 @@ description: Weekly forecasts for the 2026 Ebola outbreak in the Democratic Repu
 </table></div>
 <p>I only include health zones in provinces that have already been affected. The methods don't depend on each other, with one exception: the forecast for health zones with recent cases builds on that for their province.</p>
 
-<p><strong>Country, and provinces with recent cases.</strong> The nowcast gives an estimated level of cases for the newest completed week. The simplest forecast would be to assume that this level stays exactly the same. That is a reasonable best guess, but it says nothing about how wrong it could be. I therefore let the level change randomly from week to week, by about as much as it usually did in the past.</p>
+<p><strong>Country, and provinces with recent cases.</strong> The nowcast gives an estimated level of cases for the newest completed week. The simplest forecast would be to assume that this level stays exactly the same. However, this would only give a single number, such as 500 cases for next week, without showing that 450 or 550 cases are also quite possible. In each simulation, I therefore let the level change randomly from week to week, by about as much as it usually did in the past.</p>
 <ul>
 <li><strong>Random walk without drift.</strong> This is the second equation of the local level model from nowcasting step 2, simply continued into the future:
 <br><em>x</em><sub><em>T</em>+<em>h</em></sub> = <em>x</em><sub><em>T</em>+<em>h</em>&minus;1</sub> + <em>&eta;</em>, with <em>&eta;</em> ~ N(0, <em>&sigma;</em><sup>2</sup>)
