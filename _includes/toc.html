@@ -1,6 +1,7 @@
-{%- comment -%} Table of contents, built from the h2 and h3 headings that have an id. Goes in front of the first h2. {%- endcomment -%}
+{%- comment -%} Table of contents, built from the h2 and h3 headings that have an id. Goes right below the page title. {%- endcomment -%}
 {%- assign parts = content | split: '<h2 id="' -%}
-{{ parts[0] }}
+{%- assign intro = parts[0] | split: '</h1>' -%}
+{{ intro[0] }}</h1>
 <nav class="toc" aria-label="Contents">
 <p>Contents</p>
 <ul>
@@ -18,4 +19,4 @@
 {%- endfor %}
 </ul>
 </nav>
-{% for part in parts offset: 1 %}<h2 id="{{ part }}{% endfor %}
+{{ intro[1] }}{% for part in parts offset: 1 %}<h2 id="{{ part }}{% endfor %}
