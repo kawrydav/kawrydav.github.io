@@ -5,21 +5,32 @@ up: /respiratory-illness-forecasting/
 up_name: Respiratory illness forecasting
 ---
 <p>My forecasts all follow the same basic recipe. What I change for a particular country or illness is described on its own page.</p>
+<p>A forecast isn't a single number per week, but a range of possible numbers, given as quantiles. For example, the actual number should be below my 90% quantile about nine times out of ten.</p>
 
-<h2>1. Correct the newest input numbers</h2>
-<p>For a given weekly input variable, the first numbers published by the underlying source are often incomplete. For example, initial statewide flu-related hospital admissions in the US are usually revised upwards in subsequent weeks. Where possible, I estimate what those numbers will eventually become, and start the forecast from there.</p>
+<h2>1. Nowcast the newest input numbers</h2>
+<p>For a given weekly input variable, the first numbers published by the underlying source are often incomplete. For example, initial statewide flu-related hospital admissions in the US are usually revised upwards in subsequent weeks. Where possible, I estimate what those numbers will eventually become, and start the forecast from there. Estimating the present like this, before predicting the future, is called <em>nowcasting</em>. Depending on the source, it can mean:</p>
+<ul>
+<li><strong>Correcting for late reports.</strong> I use what is known about the missing reports, such as how many hospitals haven't reported yet, or otherwise the usual size of past revisions. The details for the US are under <a href="/respiratory-illness-forecasting/data-corrections/">Data corrections</a>.</li>
+<li><strong>Filling in missing weeks.</strong> If a place has no number for the newest week yet, I estimate it from the weeks before and from related numbers that are already known, such as the national total.</li>
+<li><strong>Using earlier sources.</strong> Some national health institutes publish their numbers before they reach the hub. Where I can, I read those directly.</li>
+</ul>
+<p>I keep a correction if it brings the numbers closer to their final values, even if my forecasts for past weeks don't get better. In some countries, such as Japan and China, new numbers hardly change, so no correction is needed.</p>
 
-<h2>2. Predict growth with several models</h2>
-<p>Each model predicts how much the numbers will grow or shrink from the newest week, on a log scale. I usually combine three kinds:</p>
+<h2>2. Learn from many places</h2>
+<p>A single state or country has only a few past seasons to learn from. My models therefore usually learn from many places together, and sometimes from other countries or other illnesses. For example, my forecasts for Ontario's hospital beds also learn from hospitals in the US and Scotland. To make places of different sizes comparable, I measure their numbers relative to their own past.</p>
+
+<h2>3. Predict growth with several models</h2>
+<p>Each model predicts how much the numbers will grow or shrink from the newest week, usually on a log scale. I usually combine three kinds:</p>
 <ul>
 <li><strong>Ridge regression</strong>, a simple linear model. It learns from all places together, then adjusts to each place as far as that place's own past supports it.</li>
 <li><strong>Quantile trees</strong>, boosted decision trees that predict each quantile directly. They can pick up combinations, such as fast growth meaning one thing early in a season and another near the peak.</li>
 <li><strong>A small neural network</strong>, which sees the last several weeks and predicts all quantiles at once. I average several copies with different random starts.</li>
 </ul>
-<p>The main inputs are recent growth, the current level and the trend in the wider region.</p>
+<p>The main inputs are recent growth, the current level and the trend in the wider region. Depending on the illness and the country, I add others, such as emergency department visits, lab tests, the time of year, holidays or the weather.</p>
+<p>I train all of these models myself. I don't use ready-made forecasting models that were trained in advance by others.</p>
 
-<h2>3. Blend them</h2>
+<h2>4. Blend them</h2>
 <p>The forecast is a weighted average of the models, quantile by quantile. The models make different mistakes, which partly cancel out.</p>
 
-<h2>4. Test every change</h2>
-<p>I replay past weeks and compare the forecasts with what happened, using the numbers as they were first published wherever such copies exist.</p>
+<h2>5. Test every change</h2>
+<p>I replay past weeks and compare the forecasts with what happened, using the numbers as they were first published wherever such copies exist. I usually decide what a change has to achieve before I look at the results, so that I don't pick something that only worked by chance. I also check the ranges: about 80% of the actual numbers should fall within my 80% range.</p>
