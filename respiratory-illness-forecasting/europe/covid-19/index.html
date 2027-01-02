@@ -1,0 +1,181 @@
+---
+layout: part
+title: COVID-19 in Europe
+description: Weekly forecasts of COVID-19 hospital admissions in Europe, and how they are made
+up: /respiratory-illness-forecasting/europe/
+up_name: Europe
+toc: true
+---
+<p>RespiCast, the forecasting project of the EU's public health agency (ECDC), has a separate hub for COVID-19. It collects weekly forecasts of how many people are admitted to hospital with the illness, country by country. Here I describe what is special about these numbers, what the hub asks for, and my approach.</p>
+<p>I plan to take part from the round of January 6, 2027. I haven't submitted anything yet.</p>
+
+<h2 id="what-is-special">What is special about Europe</h2>
+<p><strong>Few countries still report.</strong> In the summer of 2022, the hub's data had numbers from 24 countries. In December 2026, there were only six: Greece, Ireland, Latvia, Lithuania, Malta and Poland. Germany, France, Italy and Spain are all missing by now. A model therefore has much less to learn from than in the US, where every state reports.</p>
+<figure>
+<img src="/assets/covid-europe/countries.svg" width="340" height="482" style="max-width: 30rem" alt="Chart of the weeks in which each of 26 countries reported COVID-19 hospital admissions since June 2022. Most stopped in 2022 or 2023. Only Greece, Ireland, Latvia, Lithuania, Malta and Poland still reported in December 2026">
+<figcaption>Weeks with a number of COVID-19 hospital admissions in the hub's data, as of December 25, 2026. Blue: countries that still report. Some of them have gaps.</figcaption>
+</figure>
+<p><strong>The first numbers can be far too low.</strong> Many admissions are reported late, so the number for a week keeps growing after it is first published. How much depends on the country:</p>
+<div class="table"><table>
+<thead><tr><th>Country</th><th>Admissions in the week to December 20, 2026, as first published</th><th>Usual growth of the first number</th></tr></thead>
+<tbody>
+<tr><td>Greece</td><td>544</td><td>4%</td></tr>
+<tr><td>Lithuania</td><td>159</td><td>None</td></tr>
+<tr><td>Ireland</td><td>140</td><td>14%</td></tr>
+<tr><td>Latvia</td><td>47</td><td>None</td></tr>
+<tr><td>Malta</td><td>17</td><td>12%</td></tr>
+<tr><td>Poland</td><td>7</td><td>To three times as many</td></tr>
+</tbody>
+</table></div>
+<p>The last column is the median over the past year. (I compared the first number of each week up to November 22, 2026, with the one in the data of December 25.)</p>
+<p><strong>Old numbers can disappear.</strong> In November 2025, nearly a year of Ireland's past numbers was removed from the data, from October 2024 to September 2025. In the few weeks that remained, most numbers were cut to single digits. I don't know why.</p>
+<p><strong>No clear season.</strong> Flu comes in winter, but COVID-19 doesn't keep to a time of year. Since July 2024, the highest known number was in late July in Greece (2024) and Malta (2025), in October in Poland (2025), and in December in Lithuania (2026).</p>
+
+<h2 id="what-the-hub-collects">What the hub collects</h2>
+<p>The <a href="https://github.com/european-modelling-hubs/RespiCast-Covid19">European COVID-19 Forecasting Hub</a> is run by the ECDC together with the ISI Foundation in Italy and the London School of Hygiene &amp; Tropical Medicine. Its <a href="https://respicast.ecdc.europa.eu/background/">first version</a> started in March 2021, and became part of RespiCast in 2023.</p>
+<p><strong>Target:</strong> the number of new hospital admissions with COVID-19 per week and country. There is no total for Europe. Unlike the <a href="/respiratory-illness-forecasting/europe/">hub for doctor visits</a>, this one asks for the number of people, not for a rate per 100,000.</p>
+<p><strong>Weeks covered:</strong> four. The round of January 6, 2027, for example, covers the weeks ending on January 3, 10, 17 and 24. The hub has had a round nearly every week since October 2024, also in summer.</p>
+<p><strong>Format:</strong> 23 quantiles for each week, as in the <a href="/respiratory-illness-forecasting/united-states/">CDC's hubs</a>.</p>
+<p><strong>Deadline:</strong> Wednesday at 23:59 Central European Time. New data usually comes out on the Friday before and covers the weeks up to the previous Sunday. When a round closes, the newest number is therefore ten days old.</p>
+<p>In the round of December 23, 2026, there were <a href="https://github.com/european-modelling-hubs/RespiCast-Covid19/tree/main/model-output">13 models from five teams</a>: the ECDC itself, the ISI Foundation, Queen Mary University of London, ItaLuxColab and safinea. The hub's ensemble is the median of the submitted forecasts, quantile by quantile. As with the doctor visits, RespiCast publishes it <a href="https://respicast.ecdc.europa.eu/forecasts/">on its website</a>, and I haven't found an example of a decision that was based on it.</p>
+
+<h2 id="how-it-is-scored">How it is scored</h2>
+<p>The hub's <a href="https://github.com/european-modelling-hubs/RespiCast-Covid19/wiki/Forecast-Evaluation">documentation</a> names the weighted interval score (WIS), which I explain on the <a href="/respiratory-illness-forecasting/united-states/flu/">CDC flu page</a>, and the absolute error of the median. Both are compared with a simple baseline, which expects the newest number to stay the same.</p>
+<p>The hub always scores against the <a href="https://github.com/european-modelling-hubs/RespiCast-Covid19/wiki/Targets-and-Horizons">latest version</a> of the data. A forecast for Poland therefore has to predict the final number, not the one that is published first.</p>
+<p>For my own tests, I decided on the following:</p>
+<ul>
+<li><strong>Data.</strong> Each past forecast only uses the numbers as they had been published by then. Otherwise, the test would be far too easy for countries such as Poland. This is possible because the hub keeps a copy of each week's data.</li>
+<li><strong>Comparison.</strong> I compare my WIS with that of the baseline and of the other models. Not every team covers every country and round, so I only compare two models on the forecasts they have in common.</li>
+<li><strong>Two scales.</strong> The hub calculates the WIS on the number of admissions. On this scale, Greece counts far more than Malta, simply because it has more patients. I therefore also calculate it on the logarithm of the numbers, where a forecast of 20 instead of 40 is about as wrong as one of 200 instead of 400. This is a known alternative, and <a href="https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1011393">one study</a> tried it out on forecasts from this hub's predecessor.</li>
+<li><strong>Weeks.</strong> I left out the weeks after November 29, 2026, because their numbers can still change a lot.</li>
+</ul>
+
+<h2 id="my-approach">My approach</h2>
+<p>I use my <a href="/respiratory-illness-forecasting/my-approach/">general approach</a>. First, I estimate how much the newest numbers will still grow. Three models then predict the next weeks from the corrected numbers, and I take their average.</p>
+
+<h3 id="primary-input-data">Primary input data</h3>
+<div class="table"><table>
+<thead><tr><th>Name</th><th>Description</th><th>Source</th></tr></thead>
+<tbody>
+<tr><td>Hospital admissions</td><td>Weekly number of new admissions with COVID-19 per country since June 2022. I also use the numbers of the 20 countries that have stopped reporting, to train the models</td><td><a href="https://github.com/european-modelling-hubs/RespiCast-Covid19/tree/main/target-data">RespiCast</a>, from the ECDC's <a href="https://erviss.org/">ERVISS</a></td></tr>
+<tr><td>Earlier versions</td><td>The same data as it was published each week since October 2024, to learn how much the numbers usually change later</td><td><a href="https://github.com/european-modelling-hubs/RespiCast-Covid19/tree/main/target-data/ERVISS/snapshots">RespiCast</a></td></tr>
+<tr><td>Lab tests</td><td>Percentage of COVID-19 tests that are positive, per week and country. I leave out weeks with fewer than 10 tests</td><td><a href="https://github.com/EU-ECDC/Respiratory_viruses_weekly_data">ECDC</a></td></tr>
+</tbody>
+</table></div>
+
+<h3 id="nowcasting">Nowcasting in detail</h3>
+<p>Before making a forecast, I correct the numbers of the last ten weeks for the admissions that are still missing. This is similar to what I do for <a href="/ebola-forecasting/2026-outbreak/#nowcasting">Ebola</a>, but simpler.</p>
+<ul>
+<li><strong>Usual growth.</strong> For each country, I look at how past numbers changed after they were published. I do this separately for each age of a number (in weeks), and for numbers that have already been changed once and those that haven't. The usual growth is the average on a log scale:
+<br><em>g</em> = average of ln[ (<em>s</em> + 1) / (<em>c</em> + 1) ]
+<br>where <em>c</em> is a past number at that age, and <em>s</em> is the number for the same week once it was nine weeks old. Adding 1 keeps the formula valid for weeks without any admissions.</li>
+<li><strong>Credibility weighting.</strong> If there are only a few past examples, their average is mostly chance. As for Ebola, I borrow a solution from insurance, called <a href="https://en.wikipedia.org/wiki/Credibility_theory">credibility theory</a>: the fewer examples there are, the less weight their average gets. With <em>n</em> of them, the weight is
+<br><em>Z</em> = <em>n</em> / (<em>n</em> + 6)
+<br>This is as if I had added six weeks in which nothing changed.</li>
+<li><strong>Corrected number.</strong> The estimated final number is then
+<br><em>C</em> = (<em>c</em> + 1) &times; exp(<em>Z</em> &times; <em>g</em>) &minus; 1</li>
+<li><strong>Uncertainty.</strong> In some countries, the later changes vary a lot from week to week. There, I make the range of the forecast wider, by as much as the changes varied in the past.</li>
+</ul>
+<p><strong>An example.</strong> For the week ending on November 22, 2026, Poland first reported 24 admissions. In 56 earlier weeks, the first number had grown to 3.15 times its size on average. This gives a weight of <em>Z</em> = 56 / 62 = 0.90, a factor of 3.15<sup>0.90</sup> = 2.8, and a corrected number of 69. By December 25, the published number had risen to 78.</p>
+<figure>
+<div class="key"><span class="k-all">First published</span><span class="k-me">My correction at the time</span><span class="k-cdc">As of December 25, 2026</span></div>
+<img src="/assets/covid-europe/poland.svg" width="340" height="248" style="max-width: 30rem" alt="Weekly COVID-19 hospital admissions in Poland from November 30, 2025, to November 22, 2026. The first published numbers are about a third of today's numbers, while my corrected numbers are close to them">
+<figcaption>Poland's weekly admissions. In 34 of these weeks, a first number came out on time. Together, these weeks had 411 admissions as first published, 1,241 after my correction, and 1,255 as of December 25. I only used what was known at the time, but I chose the method after looking at some of these weeks.</figcaption>
+</figure>
+<p>The table shows by how much the newest numbers missed the later ones in the past year, as a share of all admissions:</p>
+<div class="table"><table>
+<thead><tr><th>Country</th><th>As published</th><th>After my correction</th></tr></thead>
+<tbody>
+<tr><td>Poland</td><td>67%</td><td>20%</td></tr>
+<tr><td>Malta</td><td>25%</td><td>17%</td></tr>
+<tr><td>Ireland</td><td>15%</td><td>9%</td></tr>
+<tr><td>Greece</td><td>4%</td><td>3%</td></tr>
+<tr><td>Latvia, Lithuania</td><td>0%</td><td>0%</td></tr>
+</tbody>
+</table></div>
+<p>It also helped for Estonia, Portugal and Slovakia, which have since stopped reporting. For Czechia, it made the numbers slightly worse.</p>
+<p><strong>Why nine weeks.</strong> At first, I compared past numbers with those in the newest data. This failed for Ireland: because most of its old numbers had been removed or cut in November 2025, my method concluded that Ireland always reports too many, and cut its new numbers to about a third. By comparing with the number after nine weeks instead, I only learn from normal late reports.</p>
+<p><strong>Known weakness.</strong> The method only knows the <em>usual</em> growth, and can't tell when unusually many reports are missing. This may be happening right now: Poland's numbers fell from 57 in the last week of November to 2, 5 and 7 in the weeks after it, while the percentage of positive tests rose from 25% to 36%. I suspect that most of these admissions just haven't been reported yet.</p>
+
+<h3 id="model-inputs">Model inputs</h3>
+<p>Countries differ a lot in size. I rescale each one so that 100 is a level it exceeds in only 5% of its weeks, and then take the logarithm. This way, the models can learn from all countries together, and a difference between two weeks is a growth rate.</p>
+<div class="table"><table>
+<thead><tr><th>Name</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td>Last seven weeks</td><td>The country's numbers for each week, relative to the newest week</td></tr>
+<tr><td>Europe</td><td>The same for the average of all countries</td></tr>
+<tr><td>Level</td><td>Newest number, also relative to the country's own average and to its past year</td></tr>
+<tr><td>Lab tests</td><td>Percentage of positive tests in each of the last seven weeks, relative to the newest week</td></tr>
+</tbody>
+</table></div>
+<p>The lab tests lowered my error by 3% over all rounds, and by 6% in the past year. Unlike for the doctor visits, I don't use the time of year, since COVID-19 has no clear season.</p>
+
+<h3 id="the-three-models">The three models in detail</h3>
+<p>All models predict the growth from the newest week to each of the following weeks. They are trained again for every round, on the numbers of all countries together.</p>
+<ol>
+<li><strong>Shared regression.</strong> This is a linear model of the growth:
+<br><em>y</em><sub><em>T</em>+<em>h</em></sub> = <em>y<sub>T</sub></em> + <em>&alpha;<sub>h</sub></em> + &sum;<sub><em>k</em></sub> <em>&beta;<sub>h,k</sub></em> <em>z<sub>k</sub></em>
+<br>where <em>y<sub>T</sub></em> is the rescaled logarithm of the newest number, <em>h</em> is the number of weeks ahead, and <em>z<sub>k</sub></em> is the value of input <em>k</em>. The <em>&beta;</em>s are first learned from all countries, and then moved toward the country's own as far as its past supports. This is the same idea as the credibility weighting above. To keep the model simple, it only uses the growth over one, two and four weeks, and the level. Its range comes from its own errors in the past.</li>
+<li><strong>Quantile trees.</strong> Boosted decision trees (LightGBM) can find rules such as "if the lab tests are rising and the level is still low, expect faster growth". I train them separately for 7 quantiles, and fill in the other 16 between and beyond them.</li>
+<li><strong>Neural network.</strong> A small network with two hidden layers of 64 units, which predicts all 23 quantiles of all weeks at once. It is trained first on all countries together, then a little more on each country alone. I average eight copies with different random starts.</li>
+</ol>
+<p>The trees and the network use all the inputs in the table.</p>
+<p><strong>Average.</strong> I convert the three forecasts back into numbers of admissions, and take their average on a log scale, quantile by quantile:
+<br><em>A</em>(<em>p</em>) = exp[ (ln(<em>Q</em><sub>1</sub>(<em>p</em>) + 1) + ln(<em>Q</em><sub>2</sub>(<em>p</em>) + 1) + ln(<em>Q</em><sub>3</sub>(<em>p</em>) + 1)) / 3 ] &minus; 1
+<br>where <em>Q<sub>i</sub></em>(<em>p</em>) is the quantile of model <em>i</em> at level <em>p</em>. All models have the same weight.</p>
+
+<h3 id="results-of-my-tests">Results of my tests</h3>
+<p>I replayed 105 past rounds, from October 2024 to December 2026. The table shows the error compared with the hub's baseline:</p>
+<div class="table"><table>
+<thead><tr><th></th><th>All rounds</th><th>Past year</th></tr></thead>
+<tbody>
+<tr><td>My error</td><td>17% lower</td><td>24% lower</td></tr>
+<tr><td>Error of the hub's ensemble</td><td>1% lower</td><td>11% lower</td></tr>
+<tr><td>My error, log scale</td><td>16% lower</td><td>31% lower</td></tr>
+<tr><td>Error of the hub's ensemble, log scale</td><td>21% lower</td><td>23% lower</td></tr>
+<tr><td>Share of weeks within my 80% range</td><td>76%</td><td>86%</td></tr>
+</tbody>
+</table></div>
+<p>In the past year, my error would have been lower than that of the ensemble and of all six other models that covered at least half of the forecasts. Over all rounds, this only holds for the number of admissions. On the log scale, the ensemble and the model of ItaLuxColab did better.</p>
+<p>By country, my forecasts of the past year did best in Greece (41% lower than the baseline) and Poland (29% lower). In Lithuania, they were 7% worse than the baseline.</p>
+<p>I expect worse results in practice, for two reasons. I chose the final version based on these same rounds. I had also already seen the results of the past year when I fixed the problem with Ireland's numbers.</p>
+
+<h2 id="first-prediction">My first prediction</h2>
+<p>I made my first prediction on January 2, 2027, based on the numbers up to December 20. If newer data comes out before the deadline on January 6, I will make a new one from it.</p>
+<figure>
+<div class="key"><span class="k-cdc">Published</span><span class="k-me">My forecast</span></div>
+<div class="panels">
+<img src="/assets/covid-europe/first-gr.svg" width="340" height="248" alt="Greece: 544 admissions in the week to December 20, forecast of 650 (408 to 889) for the week to January 3 and 603 (286 to 1,055) for the week to January 24">
+<img src="/assets/covid-europe/first-ie.svg" width="340" height="248" alt="Ireland: 140 admissions in the week to December 20, forecast of 167 (93 to 282) for the week to January 3 and 137 (60 to 303) for the week to January 24">
+<img src="/assets/covid-europe/first-lv.svg" width="340" height="248" alt="Latvia: 47 admissions in the week to December 20, forecast of 57 (28 to 88) for the week to January 3 and 58 (20 to 120) for the week to January 24">
+<img src="/assets/covid-europe/first-lt.svg" width="340" height="248" alt="Lithuania: 159 admissions in the week to December 20, forecast of 171 (103 to 260) for the week to January 3 and 164 (71 to 312) for the week to January 24">
+<img src="/assets/covid-europe/first-mt.svg" width="340" height="248" alt="Malta: 17 admissions in the week to December 20, forecast of 20 (9 to 41) for the week to January 3 and 18 (6 to 47) for the week to January 24">
+<img src="/assets/covid-europe/first-pl.svg" width="340" height="248" alt="Poland: 7 admissions in the week to December 20, which I expect to become 21, forecast of 21 (8 to 52) for the week to January 3 and 22 (7 to 74) for the week to January 24">
+</div>
+<figcaption>Weekly COVID-19 hospital admissions. The blue line is the middle of the forecast, and the shaded area is its 80% range. It starts from my corrected number for the newest week, which is why there is a gap in Poland, Ireland and Malta. Each chart has its own scale.</figcaption>
+</figure>
+<p>I expect the waves in Greece and Lithuania to slow down and peak in January, but the ranges are wide. For Poland, my forecast is probably too low, for the reason described <a href="#nowcasting">above</a>. The quality of these predictions will only become clear over the coming weeks, once the numbers have settled.</p>
+
+<h2 id="extra-details">Extra details</h2>
+<h3 id="what-i-tried-without-success">What I tried without success</h3>
+<p>I also tested the ideas below on past rounds. None of them made my forecasts better, so I left them out.</p>
+<div class="table"><table>
+<thead><tr><th>Name</th><th>What I tried</th></tr></thead>
+<tbody>
+<tr><td>US states</td><td>COVID-19 admissions in the US states, as extra places for the models to learn from. They helped slightly in earlier rounds, but raised the error in the past year by about 10%</td></tr>
+<tr><td>Median growth</td><td>Using the median of the past changes instead of their average, to correct the newest numbers</td></tr>
+</tbody>
+</table></div>
+<p>As in the US, I deliberately <a href="/respiratory-illness-forecasting/united-states/flu/">don't use</a> Chronos or any other pretrained forecasting model.</p>
+<p>The code is <a href="https://github.com/kawrydav/respicast-locale-models">on GitHub</a>, together with that of my forecasts of doctor visits.</p>
+
+<h3 id="data-credits">Data credits</h3>
+<p>Hospital admissions and lab tests: <a href="https://erviss.org/">ERVISS</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Dataset provided by ECDC based on data provided by public health authorities, scientific institutes or health care providers in the relevant reporting countries and/or by WHO. The corrected numbers, the comparisons of different versions, and the percentages of positive tests are my own calculations.</p>
+<p>This is an independent project, not official public health advice.</p>
+
+<h2 id="interesting-papers">Interesting papers</h2>
+<ul>
+<li>K. Sherratt, H. Gruson, R. Grah, et al. <a href="https://elifesciences.org/articles/81916">Predictive performance of multi-model ensemble forecasts of COVID-19 across European nations</a>. <em>eLife</em>, 12, 2023. Evaluates the first year of this hub's predecessor, which forecast cases and deaths in 32 countries. The ensemble did better than most single models, and the median worked better than the average.</li>
+<li>D. Wolffram, S. Abbott, M. an der Heiden, et al. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10446237/">Collaborative nowcasting of COVID-19 hospitalization incidences in Germany</a>. <em>PLOS Computational Biology</em>, 19(8), 2023. Compares eight ways of estimating hospital admissions that haven't been reported yet. Most teams underestimated how late some reports arrive.</li>
+<li>N. I. Bosse, S. Abbott, A. Cori, et al. <a href="https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1011393">Scoring epidemiological forecasts on transformed scales</a>. <em>PLOS Computational Biology</em>, 19(8), 2023. Explains why it can make sense to score forecasts on a log scale.</li>
+</ul>
