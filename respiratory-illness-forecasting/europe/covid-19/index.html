@@ -28,6 +28,7 @@ toc: true
 </tbody>
 </table></div>
 <p>The last column is the median over the past year. (I compared the first number of each week up to November 22, 2026, with the one in the data of December 25.)</p>
+<p><strong>Sometimes most reports are missing.</strong> In the winter of 2024/25, Poland published only one or two admissions for weeks that really had 40 to 90. The real numbers followed months later. It seems to be happening again right now, and I describe <a href="#missing-reports">below</a> how I deal with it.</p>
 <p><strong>Old numbers can disappear.</strong> In November 2025, nearly a year of Ireland's past numbers was removed from the data, from October 2024 to September 2025. In the few weeks that remained, most numbers were cut to single digits. I don't know why.</p>
 <p><strong>No clear season.</strong> Flu comes in winter, but COVID-19 doesn't keep to a time of year. Since July 2024, the highest known number was in late July in Greece (2024) and Malta (2025), in October in Poland (2025), and in December in Lithuania (2026).</p>
 
@@ -95,7 +96,30 @@ toc: true
 </table></div>
 <p>It also helped for Estonia, Portugal and Slovakia, which have since stopped reporting. For Czechia, it made the numbers slightly worse.</p>
 <p><strong>Why nine weeks.</strong> At first, I compared past numbers with those in the newest data. This failed for Ireland: because most of its old numbers had been removed or cut in November 2025, my method concluded that Ireland always reports too many, and cut its new numbers to about a third. By comparing with the number after nine weeks instead, I only learn from normal late reports.</p>
-<p><strong>Known weakness.</strong> The method only knows the <em>usual</em> growth, and can't tell when unusually many reports are missing. This may be happening right now: Poland's numbers fell from 57 in the last week of November to 2, 5 and 7 in the weeks after it, while the percentage of positive tests rose from 25% to 36%. I suspect that most of these admissions just haven't been reported yet.</p>
+<h3 id="missing-reports">When most reports are missing</h3>
+<p>The correction above assumes that late reports arrive as usual. In Poland, this went wrong for a whole winter. In early March 2025, the data still showed almost no patients since December. Then, between March 21 and April 4, the real numbers arrived:</p>
+<figure>
+<div class="key"><span class="k-all">As published on March 7, 2025</span><span class="k-cdc">As of December 25, 2026</span></div>
+<img src="/assets/covid-europe/poland-gap.svg" width="340" height="248" style="max-width: 30rem" alt="Weekly COVID-19 hospital admissions in Poland from November 2024 to early March 2025. On March 7, 2025, the published numbers were between 1 and 12. Today, the same weeks show up to 89">
+<figcaption>Poland's weekly admissions in the winter of 2024/25. Some weeks had no number at all on March 7, 2025.</figcaption>
+</figure>
+<p>It seems to be happening again. Poland reported 57 admissions for the last week of November 2026, but only 2, 5 and 7 for the three weeks after it. During the same time, the percentage of positive tests rose from 25% to 36%. A forecast that takes the 7 at face value would probably be far too low.</p>
+<p>I therefore added a safety check. It goes through the corrected numbers of each country, week by week:</p>
+<ul>
+<li><strong>Alarm.</strong> A number counts as incomplete if it is at most a quarter of the last good number, and also at most a quarter of what the lab tests suggest. The second condition is important, because admissions can really fall that much. In that case, the percentage of positive tests should fall too. Once there is an alarm, it stays on until the number is back above half.</li>
+<li><strong>What the tests suggest.</strong> I assume that the number of admissions per percentage point of positive tests is the same as in the last four good weeks:
+<br><em>E</em> = <em>P</em> &times; median(<em>C<sub>i</sub></em> / <em>P<sub>i</sub></em>)
+<br>where <em>P</em> is the percentage of positive tests (average of two weeks), and <em>C<sub>i</sub></em> and <em>P<sub>i</sub></em> are the admissions and the percentage in the good weeks. I only use recent weeks, because this relation changes a lot over the years.</li>
+<li><strong>Replacement.</strong> I replace the incomplete number with the one halfway between <em>E</em> and the last good number <em>L</em>, on a log scale:
+<br><em>R</em> = &radic;[ (<em>L</em> + 1) &times; (<em>E</em> + 1) ] &minus; 1
+<br>For Poland, this gives 87, 95 and 97 instead of 2, 5 and 7.</li>
+<li><strong>Uncertainty.</strong> This is only a rough guess, so I make the range of the forecast much wider.</li>
+<li><strong>No alarm</strong> is raised if the last good number is below 10 or more than 13 weeks old, or if there are no recent tests.</li>
+</ul>
+<p><strong>False alarms.</strong> The hub's earlier versions contain 1,113 numbers, one per country and week. The check would have replaced 50 of them. In 39 cases, the later number was closer to my replacement, and in 11 cases to the published one. All 11 were tiny numbers, with six admissions or fewer.</p>
+<p><strong>Effect on the forecasts.</strong> I replayed 32 past rounds in which the check would have replaced a number, once with and once without it. It lowered the error by 1%, and by 13% on the log scale. The 80% range also became more reliable: it contained 77% of the later numbers instead of 69%. Italy was an exception: there, the check raised the error, except on the log scale.</p>
+<p><strong>Limits.</strong> The check only notices a <em>fall</em>. It wouldn't have helped in Poland two years ago, because there had only been about ten admissions per week when the reports stopped. It also makes my forecasts look worse at first: until the missing reports arrive, they are compared with the numbers that are too low.</p>
+<p><strong>What about flu?</strong> It hardly has this problem. In Europe's numbers of doctor visits for flu-like illness, only one of about 1,600 first values was at most a quarter of the later one. In the US, this happened with about 4 in 1,000 numbers of flu admissions. In January 2026, for example, Alabama first reported 8 admissions, which later became 250. But the CDC also publishes how many hospitals have reported. In this case it was 5 out of about 95, so the gap was easy to see. Europe's data has no such count.</p>
 
 <h3 id="model-inputs">Model inputs</h3>
 <p>Countries differ a lot in size. I rescale each one so that 100 is a level it exceeds in only 5% of its weeks, and then take the logarithm. This way, the models can learn from all countries together, and a difference between two weeks is a growth rate.</p>
@@ -138,6 +162,7 @@ toc: true
 </table></div>
 <p>In the past year, my error would have been lower than that of the ensemble and of all six other models that covered at least half of the forecasts. Over all rounds, this only holds for the number of admissions. On the log scale, the ensemble and the model of ItaLuxColab did better.</p>
 <p>By country, my forecasts of the past year did best in Greece (41% lower than the baseline) and Poland (29% lower). In Lithuania, they were 7% worse than the baseline.</p>
+<p>I added the <a href="#missing-reports">check for missing reports</a> after these tests, so its effect isn't included here.</p>
 <p>I expect worse results in practice, for two reasons. I chose the final version based on these same rounds. I had also already seen the results of the past year when I fixed the problem with Ireland's numbers.</p>
 
 <h2 id="first-prediction">My first prediction</h2>
@@ -145,16 +170,16 @@ toc: true
 <figure>
 <div class="key"><span class="k-cdc">Published</span><span class="k-me">My forecast</span></div>
 <div class="panels">
-<img src="/assets/covid-europe/first-gr.svg" width="340" height="248" alt="Greece: 544 admissions in the week to December 20, forecast of 650 (408 to 889) for the week to January 3 and 603 (286 to 1,055) for the week to January 24">
-<img src="/assets/covid-europe/first-ie.svg" width="340" height="248" alt="Ireland: 140 admissions in the week to December 20, forecast of 167 (93 to 282) for the week to January 3 and 137 (60 to 303) for the week to January 24">
-<img src="/assets/covid-europe/first-lv.svg" width="340" height="248" alt="Latvia: 47 admissions in the week to December 20, forecast of 57 (28 to 88) for the week to January 3 and 58 (20 to 120) for the week to January 24">
-<img src="/assets/covid-europe/first-lt.svg" width="340" height="248" alt="Lithuania: 159 admissions in the week to December 20, forecast of 171 (103 to 260) for the week to January 3 and 164 (71 to 312) for the week to January 24">
-<img src="/assets/covid-europe/first-mt.svg" width="340" height="248" alt="Malta: 17 admissions in the week to December 20, forecast of 20 (9 to 41) for the week to January 3 and 18 (6 to 47) for the week to January 24">
-<img src="/assets/covid-europe/first-pl.svg" width="340" height="248" alt="Poland: 7 admissions in the week to December 20, which I expect to become 21, forecast of 21 (8 to 52) for the week to January 3 and 22 (7 to 74) for the week to January 24">
+<img src="/assets/covid-europe/first-gr.svg" width="340" height="248" alt="Greece: 544 admissions in the week to December 20, forecast of 629 (409 to 866) for the week to January 3 and 566 (268 to 965) for the week to January 24">
+<img src="/assets/covid-europe/first-ie.svg" width="340" height="248" alt="Ireland: 140 admissions in the week to December 20, forecast of 159 (88 to 268) for the week to January 3 and 125 (52 to 277) for the week to January 24">
+<img src="/assets/covid-europe/first-lv.svg" width="340" height="248" alt="Latvia: 47 admissions in the week to December 20, forecast of 55 (28 to 89) for the week to January 3 and 54 (20 to 118) for the week to January 24">
+<img src="/assets/covid-europe/first-lt.svg" width="340" height="248" alt="Lithuania: 159 admissions in the week to December 20, forecast of 164 (92 to 252) for the week to January 3 and 151 (59 to 290) for the week to January 24">
+<img src="/assets/covid-europe/first-mt.svg" width="340" height="248" alt="Malta: 17 admissions in the week to December 20, forecast of 19 (9 to 34) for the week to January 3 and 16 (6 to 38) for the week to January 24">
+<img src="/assets/covid-europe/first-pl.svg" width="340" height="248" alt="Poland: 7 admissions in the week to December 20, which I replaced with 97, forecast of 101 (24 to 401) for the week to January 3 and 81 (17 to 373) for the week to January 24">
 </div>
-<figcaption>Weekly COVID-19 hospital admissions. The blue line is the middle of the forecast, and the shaded area is its 80% range. It starts from my corrected number for the newest week, which is why there is a gap in Poland, Ireland and Malta. Each chart has its own scale.</figcaption>
+<figcaption>Weekly COVID-19 hospital admissions. The blue line is the middle of the forecast, and the shaded area is its 80% range. It starts from my corrected number for the newest week, which is why there is a small gap in Ireland and Malta, and a large one in Poland. Each chart has its own scale.</figcaption>
 </figure>
-<p>I expect the waves in Greece and Lithuania to slow down and peak in January, but the ranges are wide. For Poland, my forecast is probably too low, for the reason described <a href="#nowcasting">above</a>. The quality of these predictions will only become clear over the coming weeks, once the numbers have settled.</p>
+<p>I expect the waves in Greece and Lithuania to level off in January, but the ranges are wide. For Poland, I expect about 100 admissions per week instead of the 7 that were published, because I assume that most reports are still missing (see <a href="#missing-reports">above</a>). This is by far the most uncertain of the six forecasts. The quality of these predictions will only become clear over the coming weeks, once the numbers have settled.</p>
 
 <h2 id="extra-details">Extra details</h2>
 <h3 id="what-i-tried-without-success">What I tried without success</h3>
