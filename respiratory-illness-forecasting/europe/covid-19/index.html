@@ -6,7 +6,7 @@ up: /respiratory-illness-forecasting/europe/
 up_name: Europe
 toc: true
 ---
-<p>RespiCast, the forecasting project of the EU's public health agency (ECDC), has a separate hub for COVID-19. It collects weekly forecasts of how many people are admitted to hospital with the illness, country by country. Here I describe what is special about these numbers, what the hub asks for, and my approach.</p>
+<p>RespiCast, the forecasting project of the EU's public health agency (ECDC), has a separate hub for COVID-19. It collects weekly forecasts of how many people are admitted to hospital with the illness, country by country. Here I describe what is special about these numbers, what the hub asks for, and my approach. The rules and models that are the same for all my forecasts in Europe are on the <a href="/respiratory-illness-forecasting/europe/">Europe page</a>.</p>
 <p>I plan to take part from the round of January 6, 2027. I haven't submitted anything yet.</p>
 
 <h2 id="what-is-special">What is special about Europe</h2>
@@ -34,15 +34,14 @@ toc: true
 
 <h2 id="what-the-hub-collects">What the hub collects</h2>
 <p>The <a href="https://github.com/european-modelling-hubs/RespiCast-Covid19">European COVID-19 Forecasting Hub</a> is run by the ECDC together with the ISI Foundation in Italy and the London School of Hygiene &amp; Tropical Medicine. Its <a href="https://respicast.ecdc.europa.eu/background/">first version</a> started in March 2021, and became part of RespiCast in 2023.</p>
-<p><strong>Target:</strong> the number of new hospital admissions with COVID-19 per week and country. There is no total for Europe. Unlike the <a href="/respiratory-illness-forecasting/europe/">hub for doctor visits</a>, this one asks for the number of people, not for a rate per 100,000.</p>
+<p><strong>Target:</strong> the number of new hospital admissions with COVID-19 per week and country. It asks for the number of people, not for a rate per 100,000.</p>
 <p><strong>Weeks covered:</strong> four. The round of January 6, 2027, for example, covers the weeks ending on January 3, 10, 17 and 24. The hub has had a round nearly every week since October 2024, also in summer.</p>
-<p><strong>Format:</strong> 23 quantiles for each week, as in the <a href="/respiratory-illness-forecasting/united-states/">CDC's hubs</a>.</p>
-<p><strong>Deadline:</strong> Wednesday at 23:59 Central European Time. New data usually comes out on the Friday before and covers the weeks up to the previous Sunday. When a round closes, the newest number is therefore ten days old.</p>
-<p>In the round of December 23, 2026, there were <a href="https://github.com/european-modelling-hubs/RespiCast-Covid19/tree/main/model-output">13 models from five teams</a>: the ECDC itself, the ISI Foundation, Queen Mary University of London, ItaLuxColab and safinea. The hub's ensemble is the median of the submitted forecasts, quantile by quantile. As with the doctor visits, RespiCast publishes it <a href="https://respicast.ecdc.europa.eu/forecasts/">on its website</a>, and I haven't found an example of a decision that was based on it.</p>
+<p><strong>Format and deadline:</strong> 23 quantiles for each week, due on Wednesday. The newest number is ten days old by then. This is the same in both of RespiCast's hubs, and I give the details on the <a href="/respiratory-illness-forecasting/europe/#by-when">Europe page</a>.</p>
+<p>In the round of December 23, 2026, there were <a href="https://github.com/european-modelling-hubs/RespiCast-Covid19/tree/main/model-output">13 models from five teams</a>: the ECDC itself, the ISI Foundation, Queen Mary University of London, ItaLuxColab and safinea. The Europe page also describes how the hub <a href="/respiratory-illness-forecasting/europe/#the-ensemble">combines the forecasts</a>, and <a href="/respiratory-illness-forecasting/europe/#what-the-forecasts-are-used-for">what they are used for</a>.</p>
 
 <h2 id="how-it-is-scored">How it is scored</h2>
-<p>The hub's <a href="https://github.com/european-modelling-hubs/RespiCast-Covid19/wiki/Forecast-Evaluation">documentation</a> names the weighted interval score (WIS), which I explain on the <a href="/respiratory-illness-forecasting/united-states/flu/">CDC flu page</a>, and the absolute error of the median. Both are compared with a simple baseline, which expects the newest number to stay the same.</p>
-<p>The hub always scores against the <a href="https://github.com/european-modelling-hubs/RespiCast-Covid19/wiki/Targets-and-Horizons">latest version</a> of the data. A forecast for Poland therefore has to predict the final number, not the one that is published first.</p>
+<p>The hub uses the weighted interval score (WIS), compared with a simple baseline that expects the newest number to stay the same (see the <a href="/respiratory-illness-forecasting/europe/#how-they-are-scored">Europe page</a>).</p>
+<p>It always scores against the <a href="https://github.com/european-modelling-hubs/RespiCast-Covid19/wiki/Targets-and-Horizons">latest version</a> of the data. This matters a lot for COVID-19, because the first numbers can be so far off: a forecast for Poland has to predict the final number, not the one that is published first.</p>
 <p>For my own tests, I decided on the following:</p>
 <ul>
 <li><strong>Data.</strong> Each past forecast only uses the numbers as they had been published by then. Otherwise, the test would be far too easy for countries such as Poland. This is possible because the hub keeps a copy of each week's data.</li>
@@ -52,7 +51,7 @@ toc: true
 </ul>
 
 <h2 id="my-approach">My approach</h2>
-<p>I use my <a href="/respiratory-illness-forecasting/my-approach/">general approach</a>. First, I estimate how much the newest numbers will still grow. Three models then predict the next weeks from the corrected numbers, and I take their average.</p>
+<p>First, I estimate how much the newest numbers will still grow. This matters a lot for COVID-19, so I describe it in detail. Three models then predict the next weeks from the corrected numbers, and I take their average.</p>
 
 <h3 id="primary-input-data">Primary input data</h3>
 <div class="table"><table>
@@ -119,10 +118,10 @@ toc: true
 <p><strong>False alarms.</strong> The hub's earlier versions contain 1,113 numbers, one per country and week. The check would have replaced 50 of them. In 39 cases, the later number was closer to my replacement, and in 11 cases to the published one. All 11 were tiny numbers, with six admissions or fewer.</p>
 <p><strong>Effect on the forecasts.</strong> I replayed 32 past rounds in which the check would have replaced a number, once with and once without it. It lowered the error by 1%, and by 13% on the log scale. The 80% range also became more reliable: it contained 77% of the later numbers instead of 69%. Italy was an exception: there, the check raised the error, except on the log scale.</p>
 <p><strong>Limits.</strong> The check only notices a <em>fall</em>. It wouldn't have helped in Poland two years ago, because there had only been about ten admissions per week when the reports stopped. It also makes my forecasts look worse at first: until the missing reports arrive, they are compared with the numbers that are too low.</p>
-<p><strong>What about flu?</strong> It hardly has this problem. In Europe's numbers of doctor visits for flu-like illness, only one of about 1,600 first values was at most a quarter of the later one. In the US, this happened with about 4 in 1,000 numbers of flu admissions. In January 2026, for example, Alabama first reported 8 admissions, which later became 250. But the CDC also publishes how many hospitals have reported. In this case it was 5 out of about 95, so the gap was easy to see. Europe's data has no such count.</p>
+<p><strong>Is this specific to COVID-19?</strong> Largely, it seems. In Europe's numbers of doctor visits for <a href="/respiratory-illness-forecasting/europe/flu/">flu-like illness</a>, only one of about 1,600 first values was at most a quarter of the later one. In the US, this happened with about 4 in 1,000 numbers of flu admissions. In January 2026, for example, Alabama first reported 8 admissions, which later became 250. But the CDC also publishes how many hospitals have reported. In this case it was 5 out of about 95, so the gap was easy to see. Europe's data has no such count.</p>
 
 <h3 id="model-inputs">Model inputs</h3>
-<p>Countries differ a lot in size. I rescale each one so that 100 is a level it exceeds in only 5% of its weeks, and then take the logarithm. This way, the models can learn from all countries together, and a difference between two weeks is a growth rate.</p>
+<p>All numbers are first brought to a <a href="/respiratory-illness-forecasting/europe/#a-common-scale">common scale</a>, so that the models can learn from small and large countries together.</p>
 <div class="table"><table>
 <thead><tr><th>Name</th><th>Description</th></tr></thead>
 <tbody>
@@ -132,21 +131,19 @@ toc: true
 <tr><td>Lab tests</td><td>Percentage of positive tests in each of the last seven weeks, relative to the newest week</td></tr>
 </tbody>
 </table></div>
-<p>The lab tests lowered my error by 3% over all rounds, and by 6% in the past year. Unlike for the doctor visits, I don't use the time of year, since COVID-19 has no clear season.</p>
+<p>The lab tests lowered my error by 3% over all rounds, and by 6% in the past year. I don't use the time of year, since COVID-19 has no clear season.</p>
 
-<h3 id="the-three-models">The three models in detail</h3>
-<p>All models predict the growth from the newest week to each of the following weeks. They are trained again for every round, on the numbers of all countries together.</p>
-<ol>
-<li><strong>Shared regression.</strong> This is a linear model of the growth:
-<br><em>y</em><sub><em>T</em>+<em>h</em></sub> = <em>y<sub>T</sub></em> + <em>&alpha;<sub>h</sub></em> + &sum;<sub><em>k</em></sub> <em>&beta;<sub>h,k</sub></em> <em>z<sub>k</sub></em>
-<br>where <em>y<sub>T</sub></em> is the rescaled logarithm of the newest number, <em>h</em> is the number of weeks ahead, and <em>z<sub>k</sub></em> is the value of input <em>k</em>. The <em>&beta;</em>s are first learned from all countries, and then moved toward the country's own as far as its past supports. This is the same idea as the credibility weighting above. To keep the model simple, it only uses the growth over one, two and four weeks, and the level. Its range comes from its own errors in the past.</li>
-<li><strong>Quantile trees.</strong> Boosted decision trees (LightGBM) can find rules such as "if the lab tests are rising and the level is still low, expect faster growth". I train them separately for 7 quantiles, and fill in the other 16 between and beyond them.</li>
-<li><strong>Neural network.</strong> A small network with two hidden layers of 64 units, which predicts all 23 quantiles of all weeks at once. It is trained first on all countries together, then a little more on each country alone. I average eight copies with different random starts.</li>
-</ol>
-<p>The trees and the network use all the inputs in the table.</p>
-<p><strong>Average.</strong> I convert the three forecasts back into numbers of admissions, and take their average on a log scale, quantile by quantile:
-<br><em>A</em>(<em>p</em>) = exp[ (ln(<em>Q</em><sub>1</sub>(<em>p</em>) + 1) + ln(<em>Q</em><sub>2</sub>(<em>p</em>) + 1) + ln(<em>Q</em><sub>3</sub>(<em>p</em>) + 1)) / 3 ] &minus; 1
-<br>where <em>Q<sub>i</sub></em>(<em>p</em>) is the quantile of model <em>i</em> at level <em>p</em>. All models have the same weight.</p>
+<h3 id="models">Models</h3>
+<p>I use the average of three models, each with the same weight. They learn from the admissions of all countries together, including those that have stopped reporting:</p>
+<div class="table"><table>
+<thead><tr><th>Name</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td>Shared regression</td><td>A linear model that starts from weights learned on all countries, then moves toward each country's own. It only uses the growth over one, two and four weeks, and the level</td></tr>
+<tr><td>Quantile trees</td><td>Boosted decision trees, which use all the inputs in the table above</td></tr>
+<tr><td>Neural network</td><td>A small network, which also uses all the inputs</td></tr>
+</tbody>
+</table></div>
+<p>The formulas and details are on the <a href="/respiratory-illness-forecasting/europe/#the-three-models">Europe page</a>.</p>
 
 <h3 id="results-of-my-tests">Results of my tests</h3>
 <p>I replayed 105 past rounds, from October 2024 to December 2026. The table shows the error compared with the hub's baseline:</p>
@@ -191,8 +188,7 @@ toc: true
 <tr><td>Median growth</td><td>Using the median of the past changes instead of their average, to correct the newest numbers</td></tr>
 </tbody>
 </table></div>
-<p>As in the US, I deliberately <a href="/respiratory-illness-forecasting/united-states/flu/">don't use</a> Chronos or any other pretrained forecasting model.</p>
-<p>The code is <a href="https://github.com/kawrydav/respicast-locale-models">on GitHub</a>, together with that of my forecasts of doctor visits.</p>
+<p>The code is <a href="https://github.com/kawrydav/respicast-locale-models">on GitHub</a>, together with that for flu-like illness.</p>
 
 <h3 id="data-credits">Data credits</h3>
 <p>Hospital admissions and lab tests: <a href="https://erviss.org/">ERVISS</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Dataset provided by ECDC based on data provided by public health authorities, scientific institutes or health care providers in the relevant reporting countries and/or by WHO. The corrected numbers, the comparisons of different versions, and the percentages of positive tests are my own calculations.</p>

@@ -15,6 +15,8 @@ up_name: Respiratory illness forecasting
 </table></div>
 <p>The three hubs work in almost the same way. <strong>This page describes what they have in common.</strong> The page of each illness (linked in the table) covers what is specific to it: extra targets, scoring, and my own data and models. Below, "the illness" stands for flu, COVID-19 or RSV, depending on the hub.</p>
 
+<p>There is also a hub for <strong>flu in cities and regions</strong>, the <a href="https://github.com/reichlab/flu-metrocast">Flu MetroCast Hub</a>. It is run by two universities with funding from the CDC, and works differently, so it has <a href="/respiratory-illness-forecasting/united-states/flu-in-cities/">a page of its own</a>.</p>
+
 <h2>What the hubs want</h2>
 <p><strong>Main target:</strong> the number of new hospital admissions with the illness per week, for each state, Washington DC, Puerto Rico and the country as a whole. Each forecast covers the current week and the next three.</p>
 <p>A forecast isn't a single number but 23 quantiles of a predictive distribution, at the levels 0.01, 0.025, 0.05, 0.10, 0.15, …, 0.95, 0.975 and 0.99. (Note to self: The quantile at level 0.9, for example, is the value that the actual number of admissions should stay at or below with probability 0.9.)</p>

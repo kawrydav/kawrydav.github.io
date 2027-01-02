@@ -5,7 +5,7 @@ up: /respiratory-illness-forecasting/
 up_name: Respiratory illness forecasting
 ---
 <p>My forecasts all follow the same basic recipe. What I change for a particular country or illness is described on its own page.</p>
-<p>A forecast isn't a single number per week, but a range of possible numbers, given as quantiles. For example, the actual number should be below my 90% quantile about nine times out of ten.</p>
+<p>A forecast isn't a single number per week, but a range of possible numbers, given as quantiles. For example, the actual number should be below my 90% quantile about nine times out of ten. Some hubs ask for possible paths over several weeks instead. I explain how I make these on the page on <a href="/respiratory-illness-forecasting/united-states/flu-in-cities/#paths">flu in US cities</a>.</p>
 
 <h2>1. Nowcast the newest input numbers</h2>
 <p>For a given weekly input variable, the first numbers published by the underlying source are often incomplete. For example, initial statewide flu-related hospital admissions in the US are usually revised upwards in subsequent weeks. Where possible, I estimate what those numbers will eventually become, and start the forecast from there. Estimating the present like this, before predicting the future, is called <em>nowcasting</em>. Depending on the source, it can mean:</p>
